@@ -438,23 +438,26 @@ int main(int argc, char **argv)
     release(B_SCL);
     press(B_GLO); frames(10);
     key(0); check(trk[0].p[P_MUTE] == 1, "GLO + key 1: track 1 muted");
-    key(9); check(song.solo == 2u, "GLO + key 6: track 2 soloed");
+    key(key_of_white(7)); check(song.solo == 2u, "GLO + key 8: track 2 soloed");
+    key(key_of_white(5)); check(trk[5].p[P_MUTE] == 1, "GLO + key 6: track 6 (drums) muted");
+    key(key_of_white(11)); check(song.solo == 0x22u, "GLO + key 12: track 6 soloed");
+    key(key_of_white(5)); key(key_of_white(11));
     ppm("layer-mix");
     for (i = 0; i < 4u; i++) { fm1_in.notes = 1u << 26; frame(); fm1_in.notes = 0; frames(36); }   /* ~0.6 s apart */
     check(song.g[G_BPM] >= 95 && song.g[G_BPM] <= 105, "GLO + the last key, tapped at ~0.6 s: ~100 BPM");
-    key(0); key(9);
+    key(0); key(key_of_white(7));
     check(!trk[0].p[P_MUTE] && !song.solo, "again: unmuted, no solo");
-    /* (2.4) key 9 held: a fill; key 10: the next bar is one (again: cancelled) */
-    fm1_in.notes = 1u << key_of_white(8); frame(); frame();
-    check(fill_held == 1u && fill_now == 1u && (keys_lit() & (1u << key_of_white(8))) != 0, "GLO + key 9 held: FILL (the key lit)");
+    /* (2.4) key 13 held: a fill; key 14: the next bar is one (again: cancelled) */
+    fm1_in.notes = 1u << key_of_white(12); frame(); frame();
+    check(fill_held == 1u && fill_now == 1u && (keys_lit() & (1u << key_of_white(12))) != 0, "GLO + key 13 held: FILL (the key lit)");
     ui.force = 1; frame(); ppm("layer-mix-fill");
     fm1_in.notes = 0; frame(); frame();
-    check(fill_held == 0u && fill_now == 0u, "key 9 let go: the fill ends");
-    key(key_of_white(9)); check(fill_arm == 1u && (keys_lit() & (1u << key_of_white(9))) != 0, "GLO + key 10: FILL NEXT BAR armed (the key lit)");
-    key(key_of_white(9)); check(fill_arm == 0u, "GLO + key 10 again: cancelled");
+    check(fill_held == 0u && fill_now == 0u, "key 13 let go: the fill ends");
+    key(key_of_white(13)); check(fill_arm == 1u && (keys_lit() & (1u << key_of_white(13))) != 0, "GLO + key 14: FILL NEXT BAR armed (the key lit)");
+    key(key_of_white(13)); check(fill_arm == 0u, "GLO + key 14 again: cancelled");
     release(B_GLO);
-    fm1_in.notes = 1u << key_of_white(8); frame();     /* (no layer: a plain key, no fill) */
-    check(fill_held == 0u, "key 9 without GLO: no fill");
+    fm1_in.notes = 1u << key_of_white(12); frame();     /* (no layer: a plain key, no fill) */
+    check(fill_held == 0u, "key 13 without GLO: no fill");
     fm1_in.notes = 0; frame();
     trk[0].p[P_CHORD] = 0;
 
@@ -736,6 +739,7 @@ int main(int argc, char **argv)
             char what[96];
             for (k = 0; k < sizeof L / sizeof L[0]; k++) {
                 ui.layer = (uint8_t)L[k].ly;
+                trk[4].p[P_MUTE] = (int16_t)(L[k].ly == LY_MIX);   /* (ChipSloop: key 5 mutes track 5 there) */
                 if (L[k].lit)
                     ok = (keys_lit() >> 7 & 1u) != 0;
                 else
@@ -751,7 +755,7 @@ int main(int argc, char **argv)
             ui.layer = LY_SCALE;
             check(keys_notes_dim() == 0u, "NOTES off, SEL: as before");
             lights_notes = 1;
-            ui.layer = (uint8_t)ly0;
+            ui.layer = (uint8_t)ly0; trk[4].p[P_MUTE] = 0;
         }
         song.octave = -1;
         frame();

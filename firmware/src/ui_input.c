@@ -128,17 +128,17 @@ UI_SMALL static uint32_t keys_lit(void)
         if (lights_notes)                          /* NOTES: the scale goes dim (keys_notes_dim), what sounds lit */
             return (blink ? scale_keys(1) : 0u) | keys_sounding(t) | fm1_in.notes;
         return scale_keys(0) & ~(blink ? 0u : scale_keys(1));
-    case LY_MIX:                                   /* tracks heard: 1..4; soloed: 5..8; a fill: 9, armed / on: 10; tap: the beat */
-        for (i = 0; i < NTRK; i++) {                    /* (ChipSloop: tracks 5, 6 on keys 11, 12 and 13, 14) */
+    case LY_MIX:                                   /* tracks heard: 1..6; soloed: 7..12; a fill: 13, armed / on: 14; tap: the beat */
+        for (i = 0; i < NTRK; i++) {                    /* (ChipSloop: mute keys 1..6, solo 7..12) */
             if (!trk_silent(&trk[i]))
-                m |= 1u << key_of_white(i < TRK_PAGE ? i : 10u + i - TRK_PAGE);
+                m |= 1u << key_of_white(i);
             if ((song.solo >> i) & 1u)
-                m |= 1u << key_of_white(i < TRK_PAGE ? 4u + i : 12u + i - TRK_PAGE);
+                m |= 1u << key_of_white(NTRK + i);
         }
         if (fill_now)
-            m |= 1u << key_of_white(8);
+            m |= 1u << key_of_white(12);
         if (fill_arm || fill_bar_on)
-            m |= 1u << key_of_white(9);
+            m |= 1u << key_of_white(13);
         if (play_led())
             m |= 1u << key_of_white(15);
         return m;

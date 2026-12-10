@@ -39,8 +39,12 @@ UI_SMALL static void ed_live(const uint8_t *a, uint32_t na)
             }
             break;
         case 2:
-            if (na >= 4u && a[1] >= LY_SCALE && a[1] <= LY_SONG && a[2] < 16u)
-                layer_key(a[1], key_of_white(a[2]), a[3] & 1u);
+            if (na >= 4u && a[1] >= LY_SCALE && a[1] <= LY_SONG && a[2] < 16u) {
+                uint32_t w = a[2];
+                if (a[1] == LY_MIX && w < 10u)              /* (ChipSloop: the editor's 4-track GLO keys onto the */
+                    w = w < 4u ? TRK4(w) : w < 8u ? NTRK + TRK4(w - 4u) : w + 4u;   /* 6-track ones) */
+                layer_key(a[1], key_of_white(w), a[3] & 1u);
+            }
             break;
         case 3:
             if (na >= 3u && a[1] < PUNCH_NFX) {

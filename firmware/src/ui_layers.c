@@ -13,8 +13,8 @@
  *                                                 (normal, fill only, no fill), OCT- clears its nudge, locks and
  *                                                 condition
  *   SEL   any key: the key of the song     knobs: CHORD  SCALE  KEYS  TRANSPOSE
- *   GLO   keys 1..4 mute, 5..8 solo (ChipSloop: tracks 5, 6 on keys 11, 12 / 13, 14), knobs: the levels of TRACKS' page
- *         9 fill while held, 10 fill the next bar, the last white key: tap tempo
+ *   GLO   keys 1..6 mute tracks 1..6, 7..12 solo them (ChipSloop), knobs: the levels of TRACKS' page
+ *         13 fill while held, 14 fill the next bar, the last white key: tap tempo
  *   SAVE  keys 1..4 play section A..D (on the next bar; two or more tapped while SAVE stays held: a chain of
  *         them, looped, each for its pattern's bars), 5..8 store the loop into A..D, 13 loop / song,
  *         14 SONG REC (the order you play becomes the song), 16 the song page
@@ -337,8 +337,8 @@ UI_SMALL static void layer_key(uint32_t layer, uint32_t k, uint32_t down)
             ui.step_held &= (uint16_t)~(1u << w);
             if (layer == LY_STEP)
                 step_up((uint32_t)w);
-            if (layer == LY_MIX && w == 8)
-                fill_held = 0;                              /* GLO + key 9 let go: the fill ends */
+            if (layer == LY_MIX && w == 12)
+                fill_held = 0;                              /* GLO + key 13 let go: the fill ends */
         }
         return;
     }
@@ -430,13 +430,13 @@ UI_SMALL static void layer_key(uint32_t layer, uint32_t k, uint32_t down)
     case LY_MIX:
         if (k == 1u) {                                      /* (2.6) the black key F#3: MIDI LEARN on / off */
             ml_toggle();
-        } else if (w >= 0 && MIX_MUTE(w) < NTRK) {            /* (ChipSloop: 1..4, 5 and 6 on keys 11, 12) */
+        } else if (w >= 0 && MIX_MUTE(w) < NTRK) {            /* (ChipSloop: keys 1..6) */
             trk[MIX_MUTE(w)].p[P_MUTE] = (int16_t)!trk[MIX_MUTE(w)].p[P_MUTE];
-        } else if (w >= 0 && MIX_SOLO(w) < NTRK) {            /* (solo: 5..8, 5 and 6 on keys 13, 14) */
+        } else if (w >= 0 && MIX_SOLO(w) < NTRK) {            /* (solo: keys 7..12) */
             song.solo ^= (uint8_t)(1u << MIX_SOLO(w));
-        } else if (w == 8) {
+        } else if (w == 12) {
             fill_held = 1;                                  /* FILL while held */
-        } else if (w == 9) {
+        } else if (w == 13) {
             fill_arm = (uint8_t)!fill_arm;                  /* FILL NEXT BAR (again: cancelled) */
             ui_message(fill_arm ? "FILL: NEXT BAR" : "FILL BAR OFF");
         } else if (w == 15) {
@@ -958,12 +958,12 @@ UI_SMALL static void layer_screen_draw(void)
         ratio[3] = (t->p[P_TRANS] + 24) * 1000 / 48;
         break;
     }
-    case LY_MIX: {                                      /* mute 1..4, solo 1..4, fill / fill bar, tap */
+    case LY_MIX: {                                      /* mute 1..6, solo 1..6, fill / fill bar, tap */
         col = C_WHITE;
         str_cpy(sub, "mute  solo  fill  tap", sizeof sub);
-        for (i = 0; i < NTRK; i++) {                    /* (ChipSloop: tracks 5, 6 on keys 11, 12 and 13, 14) */
+        for (i = 0; i < NTRK; i++) {                    /* (ChipSloop: mute on keys 1..6, solo on 7..12) */
             int m = trk[i].p[P_MUTE] != 0, so = (song.solo >> i) & 1u;
-            uint32_t km = i < TRK_PAGE ? i : 10u + i - TRK_PAGE, ks = i < TRK_PAGE ? 4u + i : 12u + i - TRK_PAGE;
+            uint32_t km = i, ks = NTRK + i;
             str_cpy(tl[km].lab, "mute 1", 8);
             tl[km].lab[5] = (char)('1' + i);
             tl[km].bg = m ? TE_G2 : TE_COL[TCOL(i)];
@@ -974,13 +974,13 @@ UI_SMALL static void layer_screen_draw(void)
             tl[ks].fg = so ? C_BLACK : TE_G3;
             tl[ks].top = TE_DIM[TCOL(i)];
         }
-        str_cpy(tl[8].lab, "fill", 8);                  /* key 9: held = a fill; key 10: the next bar is one */
-        tl[8].bg = fill_now ? C_WHITE : TE_G1;
-        tl[8].fg = fill_now ? C_BLACK : TE_G4;
-        str_cpy(tl[9].lab, "bar", 8);
-        tl[9].bg = fill_bar_on ? C_WHITE : TE_G1;
-        tl[9].fg = fill_bar_on ? C_BLACK : TE_G4;
-        tl[9].top = fill_arm ? C_WHITE : 0;
+        str_cpy(tl[12].lab, "fill", 8);                  /* key 13: held = a fill; key 14: the next bar is one */
+        tl[12].bg = fill_now ? C_WHITE : TE_G1;
+        tl[12].fg = fill_now ? C_BLACK : TE_G4;
+        str_cpy(tl[13].lab, "bar", 8);
+        tl[13].bg = fill_bar_on ? C_WHITE : TE_G1;
+        tl[13].fg = fill_bar_on ? C_BLACK : TE_G4;
+        tl[13].top = fill_arm ? C_WHITE : 0;
         fmt_int(tl[15].lab, song.g[G_BPM]);
         tl[15].bg = song.playing && clk_pos < BEAT_U / 4u ? C_WHITE : TE_G2;
         tl[15].fg = tl[15].bg == C_WHITE ? C_BLACK : C_WHITE;
