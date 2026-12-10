@@ -37,6 +37,7 @@ static double play(uint32_t e, uint32_t p, uint32_t mode, uint32_t note)
     trk[0].p[P_VOICE] = (int16_t)mode;
     for (b = 0; b < 16; b++)
         mix_block(o, CTL);
+    uni_seed = 0x1234567u + e * 7919u + p * 104729u + note;   /* the same draws whatever came before (ChipSloop) */
     trk_note_on(&trk[0], note, 100);
     for (b = 0; b < 760; b++) {
         mix_block(o, CTL);

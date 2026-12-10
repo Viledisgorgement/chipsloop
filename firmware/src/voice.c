@@ -358,6 +358,7 @@ static void voice_start(track_t *t, voice_t *v, uint32_t note, uint32_t vel, int
 
 /* a UNISON voice's start phases moved by r (Q32: a turn of its note), as if it had started that much of a period
  * sooner: in phase the voices stack, spread they sum as noise */
+static uint32_t uni_seed = 0x1234567u;      /* UNISON's random start phases (mono_play); the tests may set it */
 static void unison_spread(track_t *t, voice_t *v, uint32_t r)
 {
     const engine_t *e = ENGINES[t->engine];
@@ -407,9 +408,8 @@ static void mono_play(track_t *t, uint32_t note, uint32_t vel, int retrig, int g
             /* level: about the same sum for 8 or 4 voices at random phases */
             voice_start(t, v, note, nv >= NVOICE ? vel * 36u / 100u : nv > 1u ? vel / 2u : vel, glide);
             if (nv > 1u && i && !was_sounding) {   /* random start phases (SAMPLE: its start; not SLICE): */
-                static uint32_t seed = 0x1234567u;          /* in phase they stack, evenly spread they cancel */
-                seed = seed * 1664525u + 1013904223u;
-                unison_spread(t, v, seed);
+                uni_seed = uni_seed * 1664525u + 1013904223u;   /* in phase they stack, evenly spread they cancel */
+                unison_spread(t, v, uni_seed);
             } else if (nv > 1u && i && (v->pend & VP_ON))
                 v->pend |= VP_UNI;                          /* (a sample's, after its fade: spread as it starts) */
         } else {                                            /* legato: new pitch, same envelope */

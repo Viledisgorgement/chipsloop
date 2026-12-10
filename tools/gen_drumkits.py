@@ -410,6 +410,20 @@ XKITS = [
         OHH=S(None, src="chip", nlev=106, nhold=6, ndec=90, chip=14000),
         TOMLO=S("square", 160, 24, 60, 2, 80, 116),
         TOMHI=S("square", 240, 24, 60, 2, 70, 116))),
+    ("GENESIS", "MEGA DRIVE", 0x08, kit(KFM,                        # FM drums and the 8-bit DAC's crunchy hits
+        KICK=S("fm", 60, 36, 25, 6, 200, 124, click=40, drive=60),
+        KICK2=S("fm", 50, 30, 35, 12, 320, 124, drive=70),
+        SNARE=S("fm", 220, 18, 15, 0, 70, 90, src="white", nlev=112, nhold=6, ndec=170, filt=("bp", 3000, .3), drive=40),
+        SNARE2=S(None, src="white", nlev=114, nhold=4, ndec=110, filt=("hp", 1800, .3), drive=50),
+        CLAP=dict(nlev=124, ndec=200),
+        TOMLO=S("fm", 110, 24, 90, 6, 240, 116), TOMHI=S("fm", 170, 24, 90, 6, 210, 114))),
+    ("SNES", "SUPER NES", 0x13, kit(K808,                           # soft, rounded, a little dull: 32 kHz samples
+        KICK=S("sine", 58, 14, 30, 8, 380, 124, click=20, drive=30, filt=("lp", 5000, .1, "all")),
+        SNARE=S("tri", 200, 4, 12, 0, 110, 90, 1.7, 70, 20, "white", 104, 4, 200, ("lp", 6500, .2), drive=20),
+        CLAP=dict(filt=("bp", 1300, .35), ndec=260),
+        CHH=S(None, 220, src="metal", nlev=104, ndec=50, filt=("bp", 7000, .4), hpf=5000),
+        OHH=S(None, 220, src="metal", nlev=100, nhold=16, ndec=320, filt=("bp", 6800, .4), hpf=4800),
+        CRASH=dict(filt=("hp", 3800, .2), ndec=1400))),
 ]
 
 

@@ -65,6 +65,18 @@ EXTRA_PRESETS = [
     ("PIANO", "DUSTY PNO", [0, 0, 34, 0, 96, 0, 24, 0], (0, 98, 0, 52), 0, (0, 8, 10, 22), ()),
     ("PIANO", "LOFI KEYS", [0, 0, 45, 0, 78, 0, 30, 0], (0, 108, 0, 60), 0, (0, 30, 18, 34), ("P_LD_PIT", 1, "P_LRATE", 38)),
     ("BASS", "DEEP BASS", [0, -12, 0, 0, 90, 0, 40, 0], (0, 127, 127, 30), 1, (0, 0, 0, 0), ()),
+    # ChipSloop: the SNES (SNES = E5: 32 kHz, the gaussian's dull top; the echo on the delay send)
+    # bright and bouncy, in the spirit of the cheerful platformers
+    ("FLUTE", "POP FLUTE", [0, 0, 20, 0, 118, 1, 0, 0], (0, 70, 100, 30), 1, (0, 0, 30, 20), ("P_LD_PIT", 1, "P_LRATE", 92, "P_LFADE", 30)),
+    ("STRGS", "POP PIZZ", [0, 0, 20, 0, 120, 1, 0, 0], (0, 80, 40, 30), 0, (0, 0, 24, 18), ()),
+    ("HORNS", "POP BRASS", [0, 0, 20, 0, 120, 1, 10, 0], (0, 100, 110, 22), 0, (0, 0, 22, 18), ()),
+    ("VIBES", "POP BELLS", [0, 12, 20, 0, 127, 1, 0, 0], (0, 96, 30, 60), 0, (0, 0, 30, 24), ()),
+    # dark and misty, in the spirit of the jungle platformers' ambient tracks
+    ("STRGS", "AQUA PAD", [0, 0, 20, 0, 80, 1, 0, 0], (90, 127, 127, 100), 0, (0, 30, 50, 70), ("P_LD_PIT", 1, "P_LRATE", 40)),
+    ("PIANO", "JUNGLE PNO", [0, 0, 20, 0, 84, 1, 0, 0], (0, 110, 0, 70), 0, (0, 10, 50, 50), ()),
+    ("BASS", "CAVE BASS", [0, -12, 20, 0, 80, 1, 20, 0], (0, 127, 127, 30), 1, (0, 0, 10, 10), ()),
+    ("VIBES", "MIST VIBES", [0, 0, 20, 0, 90, 1, 0, 0], (0, 127, 127, 90), 0, (0, 30, 55, 60), ("P_LD_AMP", 20, "P_LRATE", 84)),
+    ("HORNS", "JUNGLE HRN", [0, 0, 20, 0, 96, 1, 0, 0], (30, 110, 110, 50), 0, (0, 10, 40, 50), ()),
 ]
 
 KIT_BASE = 53                     # F3, the lowest FM-1 key

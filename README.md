@@ -27,8 +27,12 @@ Free and open source (GPL-3.0), based on <a href="https://github.com/hugelton/Fe
   - *NES:* NES LEAD, NES TRI BS, NES PLUCK, NES BRASS, NES ARP, NES KICK, 1UP
   - *C64:* SID PWM LD, SID BASS, SID CHORD, PWM PAD
   - *Arcade and effects:* CHIP CHRD, LASER, COIN, JUMP, POWER UP, EXPLODE, NZ HAT
-- **4 chip drum kits** after SYN1–SYN4 on the drum track's KIT: **GAMEBOY**, **NES**, **SID** (C64) and **1BIT** (beeper). SLOOP's own kit numbers are unchanged, so SLOOP projects open with the same kits.
-- The web editor knows the CHIP engine and the new kits.
+- **Chip drum kits** after SYN1–SYN4 on the drum track's KIT: **GAMEBOY**, **NES**, **SID** (C64) and **1BIT** (beeper). SLOOP's own kit numbers are unchanged, so SLOOP projects open with the same kits.
+- **Genesis: OPN mode on DIGITAL.** DIGITAL's eighth knob, **CHIP**, set to **OPN** gives its 4-operator FM the grit of the YM2612's 9-bit DAC. Seven sounds: GEN SLAP, GEN BASS, GEN BRASS, GEN LEAD, GEN EPIANO, GEN BELL, GEN ORGAN.
+- **SNES mode on SAMPLE.** SAMPLE's sixth knob, **SNES**, plays the samples at 32 kHz with the soft top of the S-DSP; the echo is the delay send. Nine sounds: bright and bouncy (POP FLUTE, POP PIZZ, POP BRASS, POP BELLS), and dark and misty (AQUA PAD, JUNGLE PNO, CAVE BASS, MIST VIBES, JUNGLE HRN).
+- **2 more kits:** **GENESIS** (FM drums, 8-bit crunch) and **SNES** (soft, rounded).
+- The web editor knows the CHIP engine, the OPN and SNES modes and the new kits.
+- The console sounds are recreated in code from how the chips work; no game samples or soundfonts are included.
 
 **Compatibility.** Projects, presets and backups from SLOOP load as they are. A ChipSloop project opened on SLOOP plays a CHIP track with that track's default sound, and a ChipSloop drum kit as SYN4. The version reads `SLOOP 2.8.5 CHIP`.
 

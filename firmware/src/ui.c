@@ -770,6 +770,12 @@ static const struct { uint8_t kind, e; const char *name; } BANK[] = {
     {BK_FX, ENGI_CHIP, "NES KICK"}, {BK_FX, ENGI_CHIP, "1UP"}, {BK_LEAD, ENGI_CHIP, "SID PWM LD"},
     {BK_BASS, ENGI_CHIP, "SID BASS"}, {BK_STAB, ENGI_CHIP, "SID CHORD"}, {BK_FX, ENGI_CHIP, "JUMP"},
     {BK_FX, ENGI_CHIP, "POWER UP"}, {BK_FX, ENGI_CHIP, "EXPLODE"},
+    /* ChipSloop: the Genesis (DIGITAL, CHIP = OPN) and the SNES (SAMPLE, SNES on) */
+    {BK_BASS, 1, "GEN SLAP"}, {BK_BASS, 1, "GEN BASS"}, {BK_STAB, 1, "GEN BRASS"}, {BK_LEAD, 1, "GEN LEAD"},
+    {BK_KEYS, 1, "GEN EPIANO"}, {BK_PLUCK, 1, "GEN BELL"}, {BK_ORGAN, 1, "GEN ORGAN"},
+    {BK_LEAD, 4, "POP FLUTE"}, {BK_PLUCK, 4, "POP PIZZ"}, {BK_STAB, 4, "POP BRASS"}, {BK_PLUCK, 4, "POP BELLS"},
+    {BK_PAD, 4, "AQUA PAD"}, {BK_KEYS, 4, "JUNGLE PNO"}, {BK_BASS, 4, "CAVE BASS"}, {BK_PAD, 4, "MIST VIBES"},
+    {BK_STAB, 4, "JUNGLE HRN"},
 #if FELUCCA_SLICE
     {BK_FX, ENGI_SLICE, "BREAK 16"}, {BK_FX, ENGI_SLICE, "CHOP 8"}, {BK_FX, ENGI_SLICE, "REVERSE"},
     {BK_FX, ENGI_SLICE, "USR SLICE"},

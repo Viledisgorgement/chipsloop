@@ -4,6 +4,7 @@
 /* Four sine operators, eight classic 4-operator algorithms (ALG = P_E0, EDIT 1 KNOB 1),
  * op 4 with feedback, one modulation INDEX shaped by a modulator envelope.
  * Phase modulation wraps naturally in the 32-bit phase. */
+static const char *const N_FMCHIP[] = {"OFF", "OPN"};   /* ChipSloop: EDIT 8, the Genesis's YM2612 */
 static const char *const N_FMALG[] = {"1", "2", "3", "4", "5", "6", "7", "8"};
 static const char *const N_RATIO[] = {".5", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "14", "16"};
 static const uint16_t RATIO_Q8[15] = {128, 256, 512, 768, 1024, 1280, 1536, 1792, 2048, 2304, 2560, 2816,
@@ -35,7 +36,7 @@ static void digital_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, con
     uint32_t i2 = fm_ratio_inc(m->inc, RATIO_Q8[p[P_E1] % 15]), i3 = fm_ratio_inc(m->inc, RATIO_Q8[p[P_E2] % 15]);
     uint32_t i4 = fm_ratio_inc(m->inc, RATIO_Q8[p[P_E3] % 15]);
     int32_t me, idx, fb = p[P_E6], fb1, fb2;                 /* fb1, fb2: op 4 feedback history */
-    uint32_t ph0, ph1, ph2, ph4;
+    uint32_t ph0, ph1, ph2, ph4, opn = p[P_E7] != 0;
     /* modulator envelope: decays (MODDEC) towards 25 %, per block */
     v->s[4] += mulq16((1 << 22) - v->s[4], ENV_EXP[p[P_E5] & 127]);
     me = v->s[4] >> 9;                                         /* Q15 */
@@ -102,6 +103,8 @@ static void digital_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, con
         ph1 += i2;
         ph2 += i3;
         ph4 += i4;
+        if (opn)                                       /* ChipSloop OPN: the YM2612's 9-bit DAC and its "ladder" */
+            s = ((s >> 7) << 7) + (s >= 0 ? 384 : -384);   /* step at the zero crossing (the Genesis's grit) */
         out[i] += mulq15(mulq15(s, amp_at(m, i)), VOICE_FS);   /* full-scale sines: 6 dB below the others */
     }
     v->ph[0] = ph0;
@@ -140,6 +143,14 @@ static const preset_t DIGITAL_PRESETS[] = {
     {"TUBE BELL", {4, 6, 1, 13, 50, 90, 0, 0}, {0, 100, 0, 90}, 0, 0, FX(0, 10, 25, 50)},
     {"FM PLUCK", {4, 2, 1, 3, 70, 15, 0, 0}, {0, 78, 0, 54}, 0, 0, FX(0, 10, 28, 30)},
     {"FM GRAND", {4, 1, 2, 12, 60, 40, 10, 0}, {0, 90, 20, 60}, 0, 0, FX(0, 20, 14, 30)},
+    /* ChipSloop: the Genesis (CHIP = OPN: the YM2612's DAC grit) */
+    {"GEN SLAP", {0, 1, 3, 1, 84, 28, 40, 1}, {0, 64, 60, 20}, 0, 1, FX(0, 0, 0, 6), XP(P_TRANS + 1, -12)},
+    {"GEN BASS", {0, 1, 1, 1, 60, 50, 70, 1}, {0, 60, 80, 20}, 0, 1, FX(0, 0, 0, 4), XP(P_TRANS + 1, -24)},
+    {"GEN BRASS", {4, 1, 1, 2, 70, 70, 30, 1}, {14, 80, 100, 30}, 0, 0, FX(0, 10, 14, 20)},
+    {"GEN LEAD", {6, 1, 2, 1, 50, 60, 90, 1}, {0, 70, 110, 30}, 0, 1, FX(0, 0, 26, 18), XP(P_LD_PIT + 1, 1, P_LRATE + 1, 90)},
+    {"GEN EPIANO", {4, 1, 1, 14, 80, 45, 0, 1}, {0, 82, 40, 55}, 0, 0, FX(0, 30, 18, 26)},
+    {"GEN BELL", {4, 1, 1, 7, 60, 80, 0, 1}, {0, 95, 0, 80}, 0, 0, FX(0, 0, 26, 36)},
+    {"GEN ORGAN", {7, 2, 3, 4, 0, 60, 20, 1}, {0, 60, 120, 20}, 0, 0, FX(0, 20, 10, 20)},
 };
 
 /* (after Clipper 1.2) UNISON (voice.c unison_spread): the four operators moved together by r (Q32) of a turn of
@@ -163,7 +174,7 @@ static const engine_t ENG_DIGITAL = {
         {"IDX", F_PCT, 0, 127, 60, 0, 0},
         {"MDEC", F_TIME, 0, 127, 60, 0, 0},
         {"FB", F_PCT, 0, 127, 0, 0, 0},
-        {"-", F_INT, 0, 0, 0, 0, 0},
+        {"CHIP", F_ENUM, 0, 1, 0, N_FMCHIP, 0},
     },
     DIGITAL_PRESETS, sizeof(DIGITAL_PRESETS) / sizeof(DIGITAL_PRESETS[0]), -1, digital_note_on, digital_render,
     0xFD20, {P_E4, P_E5, P_E6, P_REL},

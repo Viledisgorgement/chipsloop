@@ -646,5 +646,41 @@
   "CLAVE": 4.5,
   "KICK2": 7.0,
   "SNARE2": 6.0
+ },
+ "GENESIS": {
+  "KICK": 2.25,
+  "SNARE": 1.75,
+  "CLAP": 11.5,
+  "CHH": -1.75,
+  "OHH": -5.25,
+  "TOMLO": 1.25,
+  "TOMHI": 0.5,
+  "CRASH": -5.5,
+  "RIDE": -8.75,
+  "SHAKER": 5.25,
+  "CONGA": 0.5,
+  "RIM": 2.0,
+  "COWBELL": -0.5,
+  "CLAVE": 3.5,
+  "KICK2": 0.75,
+  "SNARE2": -0.5
+ },
+ "SNES": {
+  "KICK": 2.25,
+  "SNARE": 2.0,
+  "CLAP": 12.75,
+  "CHH": 19.25,
+  "OHH": 13.75,
+  "TOMLO": -0.25,
+  "TOMHI": -0.75,
+  "CRASH": 0.25,
+  "RIDE": 4.5,
+  "SHAKER": 1.5,
+  "CONGA": -0.25,
+  "RIM": 6.75,
+  "COWBELL": 5.5,
+  "CLAVE": 1.75,
+  "KICK2": 1.75,
+  "SNARE2": 5.75
  }
 }

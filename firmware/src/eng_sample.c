@@ -154,6 +154,7 @@ static void sample_note_on(track_t *t, voice_t *v)
     }
     v->ph[0] = 0;
     v->ph[1] = 0;
+    v->ph[2] = 0;                /* (ChipSloop SNES: the 32 kHz phase and held sample) */
     v->s[0] = 0;
     v->s[1] = 0;
     v->s[2] = v->s[3] = 0;
@@ -177,7 +178,10 @@ static void sample_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
                                                          * set, one zone: its pitch went flat 3 octaves over its root) */
     int32_t bits = p[P_E2], lp = 4000 + ((clamp((p[P_E4] << 8) + m->cutoff, 0, 127 << 8) * 28767) >> 15);
     int32_t drv = p[P_E6], sh = bits / 10;
+    uint32_t snes = p[P_E5] != 0, sp = v->ph[2];      /* ChipSloop SNES: 32 kHz held (ph[2]: its phase, the held sample) */
     vmod_t m0;
+    if (snes && lp > 22282)
+        lp = 22282;                                   /* (and the gaussian's dull top: ~8 kHz at most) */
     if (stepq > (lim > SMP_STEP_MAX ? lim : SMP_STEP_MAX))
         stepq = lim > SMP_STEP_MAX ? lim : SMP_STEP_MAX;
     if (v->s[6] || !z->n) {
@@ -218,12 +222,21 @@ static void sample_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
             s = (s >> sh) << sh;
         if (drv)
             s = softclip(s + (((s >> 2) * (drv * 150)) >> 11));   /* = s * drv * 600 / 32768, no overflow */
+        if (snes) {                                   /* a new sample 32000 times a second, as the S-DSP's */
+            uint32_t ph = (sp & 0xFFFFu) + 47554u;    /* 32000 / 44100, Q16 */
+            if (ph >= 65536u)
+                sp = (ph - 65536u) | ((uint32_t)(uint16_t)(int16_t)clamp(s, -32768, 32767) << 16);
+            else
+                sp = ph | (sp & 0xFFFF0000u);
+            s = (int16_t)(sp >> 16);
+        }
         v->s[7] += mulq15(s - v->s[7], lp);           /* gentle tone control (CUT) */
         out[i] += mulq15(mulq15(v->s[7], amp_at(m, i)), VOICE_FS) << 1;
         if (v->s[6])
             break;
     }
     v->ph[1] = frac;
+    v->ph[2] = sp;
 }
 
 
@@ -255,7 +268,7 @@ static const engine_t ENG_SAMPLE = {
         {"BITS", F_INT, 0, 127, 0, 0, 0},
         {"LOOP", F_ENUM, 0, 1, 1, N_ONOFF_E, 0},
         {"CUT", F_INT, 0, 127, 127, 0, 0},
-        {"-", F_INT, 0, 0, 0, 0, 0},
+        {"SNES", F_ENUM, 0, 1, 0, N_ONOFF_E, 0},      /* ChipSloop: the SNES's 32 kHz sound */
         {"DRV", F_PCT, 0, 127, 0, 0, 0},
         {"-", F_INT, 0, 0, 0, 0, 0},
     },
