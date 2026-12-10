@@ -71,7 +71,7 @@ static void scene_setup(uint32_t s)
     drums_pattern();
     switch (s) {
     case 0:
-        for (k = 0; k < NPART; k++) {
+        for (k = 0; k < NPART_STD; k++) {
             host_preset(&trk[k], 5, k);                  /* FORMANT */
             chords(&trk[k], k, 4, 48 + 5 * k);
         }
@@ -79,13 +79,13 @@ static void scene_setup(uint32_t s)
         TDRUM->p[P_TFLT] = -50;
         break;
     case 1:
-        for (k = 0; k < NPART; k++) {
+        for (k = 0; k < NPART_STD; k++) {
             host_preset(&trk[k], ENGI_FM6, 2 * k);
             chords(&trk[k], k, 4, 52 + 3 * k);
         }
         break;
     case 2:
-        for (k = 0; k < NPART; k++) {
+        for (k = 0; k < NPART_STD; k++) {
             host_preset(&trk[k], ENGI_PHYS, 3 * k);
             trk[k].p[P_E0] = (int16_t)(k == 1u ? 3 : k);   /* MODAL, SYMP, MEMB */
             trk[k].p[P_LWAVE] = 4;                       /* S&H */
@@ -98,7 +98,7 @@ static void scene_setup(uint32_t s)
         host_preset(&trk[0], 0, 4);                      /* ANALOG */
         host_preset(&trk[1], ENGI_FM6, 1);
         host_preset(&trk[2], 7, 2);                      /* DRAWBAR */
-        for (k = 0; k < NPART; k++) {
+        for (k = 0; k < NPART_STD; k++) {
             trk[k].p[P_ITYPE] = (int16_t)(k == 0u ? 1 : k == 1u ? 5 : 7);   /* SOFT, CRUSH, FLANG */
             trk[k].p[P_IA] = (int16_t)(60 + 20 * k);
             trk[k].p[P_IB] = 70;

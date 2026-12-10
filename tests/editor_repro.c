@@ -53,7 +53,7 @@ static int repro_root(void)
     n = 0; a[n++] = 0; n += pack7(a + n, hdr, sizeof hdr);
     ed(ED_SMP_END, a, n);
     printf("SMP_END rc %u, usr_nz[0] %u\n", rx_n > 6 ? rx_last[6] : 99u, usr_nz[0]);
-    a[0] = TRK_DRUM; a[1] = P_E0; a[2] = (uint8_t)((DRUM_USR + 8192) & 127); a[3] = (uint8_t)((DRUM_USR + 8192) >> 7);
+    a[0] = NPART_STD;   /* (the editor's track 4: the drums, TRK4) */ a[1] = P_E0; a[2] = (uint8_t)((DRUM_USR + 8192) & 127); a[3] = (uint8_t)((DRUM_USR + 8192) >> 7);
     ed(ED_TRACK_PARAM, a, 4);                           /* the drum track's KIT: USR1 */
     printf("drum kit %d (USR1 = %u); a kick on MIDI channel 10:\n", TDRUM->p[P_E0], DRUM_USR);
     midi(0x99, 36, 100);
@@ -110,7 +110,7 @@ static int repro_vel(void)
             memset(s, 0, sizeof *s);
             s->n = 1; s->note[0] = 48; s->time = ST_NOTE; s->vel = k ? 255 : 127;
         }
-        for (i = 1; i < NTRK; i++) memset(p.t[i].step, 0, sizeof p.t[i].step);
+        for (i = 1; i < NTRK_P; i++) memset(p.t[i].step, 0, sizeof p.t[i].step);
         p.t[0].p[P_LEVEL] = 100;
         p.sum = proj_sum(&p);
         crc = st_crc32(&p, sizeof p);
