@@ -22,6 +22,11 @@
 #define TRK_PAGE 4u
 #define BANKTRK(b, r) ((b) ? ((uint32_t)(r) < NTRK - TRK_PAGE ? TRK_PAGE + (uint32_t)(r) : 0xFFu) \
                            : ((uint32_t)(r) < TRK_PAGE ? (uint32_t)(r) : 0xFFu))
+/* GLO (the MIX layer): white keys 1..4 mute tracks 1..4, 5..8 solo them; ChipSloop's tracks 5 and on: mute on keys 11..,
+ * solo on keys 13.. (0xFF: not a track key). Its knobs: the levels of TRACKS' page (1..4, or 5 and the drums) */
+#define MIX_MUTE(w) ((uint32_t)(w) < TRK_PAGE ? (uint32_t)(w) : (uint32_t)(w) >= 10u && (uint32_t)(w) < 10u + NTRK - TRK_PAGE ? (uint32_t)(w) - 10u + TRK_PAGE : 0xFFu)
+#define MIX_SOLO(w) ((uint32_t)(w) >= 4u && (uint32_t)(w) < 4u + TRK_PAGE ? (uint32_t)(w) - 4u : (uint32_t)(w) >= 12u && (uint32_t)(w) < 12u + NTRK - TRK_PAGE ? (uint32_t)(w) - 12u + TRK_PAGE : 0xFFu)
+#define MIX_KNOB(k) ((song.sel >= TRK_PAGE ? TRK_PAGE : 0u) + (uint32_t)(k))
 #define SEL4() (TIX4(song.sel) < 4u ? TIX4(song.sel) : 0u)
 #define TCOL(k) ((uint32_t)(k) == TRK_DRUM ? 3u : (uint32_t)(k) % 3u)   /* a track's colour (TE_COL): the drums' theirs */
 enum { V_POLY, V_MONO, V_LEGATO, V_UNISON };   /* P_VOICE */

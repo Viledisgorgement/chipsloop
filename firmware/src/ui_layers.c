@@ -13,7 +13,7 @@
  *                                                 (normal, fill only, no fill), OCT- clears its nudge, locks and
  *                                                 condition
  *   SEL   any key: the key of the song     knobs: CHORD  SCALE  KEYS  TRANSPOSE
- *   GLO   keys 1..4 mute, 5..8 solo,       knobs: the levels of tracks 1..4
+ *   GLO   keys 1..4 mute, 5..8 solo (ChipSloop: tracks 5, 6 on keys 11, 12 / 13, 14), knobs: the levels of TRACKS' page
  *         9 fill while held, 10 fill the next bar, the last white key: tap tempo
  *   SAVE  keys 1..4 play section A..D (on the next bar; two or more tapped while SAVE stays held: a chain of
  *         them, looped, each for its pattern's bars), 5..8 store the loop into A..D, 13 loop / song,
@@ -430,10 +430,10 @@ UI_SMALL static void layer_key(uint32_t layer, uint32_t k, uint32_t down)
     case LY_MIX:
         if (k == 1u) {                                      /* (2.6) the black key F#3: MIDI LEARN on / off */
             ml_toggle();
-        } else if (w >= 0 && w < 4) {
-            trk[TRK4(w)].p[P_MUTE] = (int16_t)!trk[TRK4(w)].p[P_MUTE];   /* (ChipSloop: 1..3 and the drums) */
-        } else if (w >= 4 && w < 8) {
-            song.solo ^= (uint8_t)(1u << TRK4(w - 4));
+        } else if (w >= 0 && MIX_MUTE(w) < NTRK) {            /* (ChipSloop: 1..4, 5 and 6 on keys 11, 12) */
+            trk[MIX_MUTE(w)].p[P_MUTE] = (int16_t)!trk[MIX_MUTE(w)].p[P_MUTE];
+        } else if (w >= 0 && MIX_SOLO(w) < NTRK) {            /* (solo: 5..8, 5 and 6 on keys 13, 14) */
+            song.solo ^= (uint8_t)(1u << MIX_SOLO(w));
         } else if (w == 8) {
             fill_held = 1;                                  /* FILL while held */
         } else if (w == 9) {
@@ -562,8 +562,10 @@ UI_SMALL static void layer_knobs(uint32_t layer)
             }
             break;
         case LY_MIX: {
-            int16_t *lv = k == NPART_STD ? &song.g[G_DRLVL] : &trk[k].p[P_LEVEL];
-            *lv = (int16_t)clamp(*lv + accel(EN_K1 + k, s, 127), 0, 127);
+            uint32_t c = MIX_KNOB(k);                   /* (ChipSloop: the level of TRACKS' page, 1..4 or 5, 6) */
+            int16_t *lv = c == TRK_DRUM ? &song.g[G_DRLVL] : &trk[c % NTRK].p[P_LEVEL];
+            if (c < NTRK)
+                *lv = (int16_t)clamp(*lv + accel(EN_K1 + k, s, 127), 0, 127);
             break;
         }
         default:
@@ -959,17 +961,18 @@ UI_SMALL static void layer_screen_draw(void)
     case LY_MIX: {                                      /* mute 1..4, solo 1..4, fill / fill bar, tap */
         col = C_WHITE;
         str_cpy(sub, "mute  solo  fill  tap", sizeof sub);
-        for (i = 0; i < 4u; i++) {
-            int m = trk[TRK4(i)].p[P_MUTE] != 0, so = (song.solo >> TRK4(i)) & 1u;
-            str_cpy(tl[i].lab, "mute 1", 8);
-            tl[i].lab[5] = (char)('1' + i);
-            tl[i].bg = m ? TE_G2 : TE_COL[i];
-            tl[i].fg = m ? TE_G3 : C_BLACK;
-            str_cpy(tl[4 + i].lab, "solo 1", 8);
-            tl[4 + i].lab[5] = (char)('1' + i);
-            tl[4 + i].bg = so ? C_WHITE : TE_G1;
-            tl[4 + i].fg = so ? C_BLACK : TE_G3;
-            tl[4 + i].top = TE_DIM[i];
+        for (i = 0; i < NTRK; i++) {                    /* (ChipSloop: tracks 5, 6 on keys 11, 12 and 13, 14) */
+            int m = trk[i].p[P_MUTE] != 0, so = (song.solo >> i) & 1u;
+            uint32_t km = i < TRK_PAGE ? i : 10u + i - TRK_PAGE, ks = i < TRK_PAGE ? 4u + i : 12u + i - TRK_PAGE;
+            str_cpy(tl[km].lab, "mute 1", 8);
+            tl[km].lab[5] = (char)('1' + i);
+            tl[km].bg = m ? TE_G2 : TE_COL[TCOL(i)];
+            tl[km].fg = m ? TE_G3 : C_BLACK;
+            str_cpy(tl[ks].lab, "solo 1", 8);
+            tl[ks].lab[5] = (char)('1' + i);
+            tl[ks].bg = so ? C_WHITE : TE_G1;
+            tl[ks].fg = so ? C_BLACK : TE_G3;
+            tl[ks].top = TE_DIM[TCOL(i)];
         }
         str_cpy(tl[8].lab, "fill", 8);                  /* key 9: held = a fill; key 10: the next bar is one */
         tl[8].bg = fill_now ? C_WHITE : TE_G1;
@@ -984,11 +987,13 @@ UI_SMALL static void layer_screen_draw(void)
         str_cpy(tl[14].lab, "tap>", 8);
         tl[14].bg = C_BLACK;
         for (i = 0; i < 4u; i++) {
-            uint32_t lv = trk_level(TRK4(i));
-            static const char *const L[4] = {"1", "2", "3", "4"};
-            lab[i] = L[i];
+            static const char *const L[NTRK + 1u] = {"1", "2", "3", "4", "5", "6", ""};
+            uint32_t c = MIX_KNOB(i), lv = c < NTRK ? trk_level(c) : 0u;
+            lab[i] = L[c < NTRK ? c : NTRK];
             fmt_int(v[i], (int32_t)lv * 100 / 127);
             ratio[i] = (int32_t)lv * 1000 / 127;
+            if (c >= NTRK)
+                v[i][0] = 0;
         }
         break;
     }
