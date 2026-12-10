@@ -1,19 +1,62 @@
 <p align="center"><img src="assets/logo/sloop-logo.png" alt="SLOOP" width="420"></p>
 
-<p align="center"><b>A live groovebox firmware for the M-VAVE FM-1 — for any style.</b><br>
-Free and open source (GPL-3.0), based on <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita / Hügelton Instruments.</p>
+<h1 align="center">ChipSloop</h1>
 
-<p align="center">
-<a href="https://isod89.github.io/sloop-fm1/"><b>Install from the browser</b></a> ·
-<a href="GUIDE.md">Complete guide</a> ·
-<a href="SLOOP.md">Manual</a> ·
-<a href="DEMARRAGE-RAPIDE-FR.md">Guide en français</a> ·
-<a href="https://isod89.github.io/sloop-fm1/webapp/editor/">Web editor</a> ·
-<a href="../../releases">Releases</a> ·
-<a href="../../issues">Report a bug</a>
-</p>
+<p align="center"><b>A chiptune / fakebit oriented fork of SLOOP for the M-VAVE FM-1.</b><br>
+Based on <a href="https://github.com/isod89/sloop-fm1">SLOOP</a> 2.8.5, itself based on <a href="https://github.com/hugelton/Felucca">Felucca</a> by Leo Kuroshita / Hügelton Instruments. Free and open source (GPL-3.0).</p>
 
 ---
+
+## What ChipSloop is
+
+ChipSloop keeps everything SLOOP does: the same layout and controls, all twelve engines, every sound and kit, the song mode, MIDI and USB audio. It adds sounds and tools for chiptune, fakebit and video game music.
+
+## What it adds
+
+- **CHIP, a thirteenth engine** built like the old sound chips:
+  - **Waves:** 12.5 %, 25 %, 50 % and 75 % pulses, the 4-bit stepped triangle, a 32-step wave channel with 16 tables, 15-bit noise and its short "metallic" loop.
+  - **DUTY:** duty macros stepped at 60 Hz (pluck, swell, blip, PWM, alternating, trill, wah, buzz and more).
+  - **ENV:** ADSR, or the chips' stepped volume envelopes (constant, 16 decays, 15 loops).
+  - **SWP:** a pitch sweep up or down from the start of the note.
+  - **ARP and SPD:** a hardware-style arpeggio with 15 chord shapes and its speed in frames.
+  - **VIB and TONE:** a delayed, stepped vibrato and a low-pass. TONE at 127 gives the raw chip sound.
+- **31 CHIP sounds**, level-matched with SLOOP's:
+  - *Game Boy:* GB LEAD, GB THIN LD, GB WAVBASS, GB SUB, GB BEEP, GB ARP, GB ARP MIN, GB BELL, GB PAD, GB VOX, GB KICK, GB SNARE, GB PLUCK
+  - *NES:* NES LEAD, NES TRI BS, NES PLUCK, NES BRASS, NES ARP, NES KICK, 1UP
+  - *C64:* SID PWM LD, SID BASS, SID CHORD, PWM PAD
+  - *Arcade and effects:* CHIP CHRD, LASER, COIN, JUMP, POWER UP, EXPLODE, NZ HAT
+- **Sega Genesis sound:** DIGITAL's eighth knob, **CHIP**, set to **OPN**, gives its FM the grit of the YM2612's 9-bit DAC. It comes with seven sounds: GEN SLAP, GEN BASS, GEN BRASS, GEN LEAD, GEN EPIANO, GEN BELL and GEN ORGAN.
+- **SNES sound:** SAMPLE's sixth knob, **SNES**, plays samples at 32 kHz with the soft top end of the S-DSP. It comes with nine sounds in two styles:
+  - bright and bouncy: POP FLUTE, POP PIZZ, POP BRASS, POP BELLS
+  - dark and misty: AQUA PAD, JUNGLE PNO, CAVE BASS, MIST VIBES, JUNGLE HRN
+- **Six console drum kits**, after SYN1–SYN4 on the drum track's KIT: **GAMEBOY**, **NES**, **SID**, **1BIT**, **GENESIS** and **SNES**.
+- **The web editor** knows the CHIP engine, the OPN and SNES modes and the new kits.
+
+The console sounds are recreated in code from how the chips work. No game samples or soundfonts are included.
+
+## How it differs from SLOOP
+
+| | SLOOP 2.8.5 | ChipSloop |
+|---|---|---|
+| Engines | 12 | 13 (adds CHIP) |
+| Drum kits | 37 + user kits | 37 + user kits + 6 console kits |
+| DIGITAL | 4-operator FM | adds OPN mode (Genesis) |
+| SAMPLE | 22 kHz samples | adds SNES mode (32 kHz) |
+| Version shown | SLOOP 2.8.5 | SLOOP 2.8.5 CHIP |
+
+**Compatibility:** projects, presets and backups from SLOOP load in ChipSloop unchanged. A ChipSloop project opened in SLOOP plays a CHIP track with that track's default sound, and a console kit as SYN4.
+
+## Branches and builds
+
+- [`chip-engine`](../../tree/chip-engine): ChipSloop as described above.
+- [`more-tracks`](../../tree/more-tracks) (experimental): **six tracks**, five synths and the drums. TRACKS has two pages: tracks 1–4, and track 5 with the drums. Tracks 4 and 5 play on MIDI channels 4 and 5 and can't use GRAIN, FM6, PHYS or DRAWBAR. In this build the USR4 sample slot holds half as much (about 3.5 s).
+- `main`: SLOOP 2.8.5 as forked, with this page.
+
+Install a `.fwsc` build the same way as SLOOP (see [Install](#install) below, or `python3 tools/fm1_install.py`). To go back, install SLOOP or the official firmware (see [Going back](#going-back)). The [fm1-emu](https://github.com/joakimeriksson/fm1-emu) emulator runs ChipSloop builds unchanged, so you can try one before installing it.
+
+---
+
+## About SLOOP
 
 SLOOP turns the FM-1 into a four-track groovebox you play live: **three synths and a drum machine** with 16 sounds on the white keys, twelve synthesis engines, 153 sounds, 37 drum kits, your own samples, a song mode you play with your hands, USB audio, MIDI in on the jack and MIDI clock — and now **physical models** (guitars, sitar, bells, hand drums), a **noise** engine, **six-operator FM with DX7 patches**, **parameter locks**, **micro timing**, **fills**, a **quick chain** of sections and the **sequencer to MIDI out**. House, techno, hip-hop, trap, drum & bass, amapiano, synthwave, lo-fi, ambient, chiptune — it does not pick a style for you. No factory patterns, nothing to load: everything you hear, you play.
 
