@@ -236,13 +236,21 @@ UI_SMALL static void studio_tracks_draw(void)
     static uint32_t head, rows[NTRK], footer;
     static uint8_t bank_was;
     uint32_t i, j, r, bank = TIX4(song.sel) >= 4u, force = ui.force || bank != bank_was;   /* (ChipSloop: 1..3 and the
-                                                         * drums, or the extra tracks 4..7 when one is selected) */
+                                                         * drums, or the extra tracks 4..5 when one is selected) */
     int32_t sect = song.playing && live_sec >= 0 ? live_sec : (int32_t)song.g[G_SLOT] - 1;   /* (2.7.2) the section playing */
     te_header("tracks", TE_G3, &head, sect);
     bank_was = (uint8_t)bank;
     for (r = 0; r < 4u; r++) {
-        track_t *t = &trk[i = bank ? NPART_STD + r : TRK4(r)];
+        track_t *t;
         char b[24], e[16];
+        if ((i = BANKTRK(bank, r)) >= NTRK) {          /* (an empty row) */
+            if (force) {
+                cv_begin(240, 36, C_BLACK);
+                cv_blit(0, 40 + r * 36);
+            }
+            continue;
+        }
+        t = &trk[i];
         uint32_t selected = song.sel == i, len = (uint32_t)clamp(t->p[P_SLEN], 1, 64);
         uint32_t level = i == TRK_DRUM ? song.g[G_DRLVL] : t->p[P_LEVEL];
         uint32_t silent = trk_silent(t) || !level, pos = t->seq_idx % len, rec = (song.rec >> i) & 1u;
@@ -770,9 +778,10 @@ static uint8_t rec_shown;
 UI_SMALL static void rec_rows(uint32_t rt, uint32_t take, uint32_t y0, uint32_t *cache)
 {
     uint32_t sig = rt * 3u + rec_wait + take * 5u + drum_kit() * 977u + y0, i, j, r, bank = TIX4(rt) >= 4u;
-    for (r = 0; r < 4u; r++) {                         /* (ChipSloop: 1..3 and the drums, or the extra tracks 4..7) */
+    for (r = 0; r < 4u; r++) {                         /* (ChipSloop: 1..3 and the drums, or the extra tracks 4..5) */
         char b[16];
-        i = bank ? NPART_STD + r : TRK4(r);
+        if ((i = BANKTRK(bank, r)) >= NTRK)
+            continue;
         if (i == TRK_DRUM) str_cpy(b, DRUM_KIT_NAMES[drum_kit()], sizeof b);
         else trk_short_name(i, b);
         sig = studio_hash(sig, b) + (uint32_t)trk[i].p[P_SLEN] * 31u;
@@ -783,10 +792,13 @@ UI_SMALL static void rec_rows(uint32_t rt, uint32_t take, uint32_t y0, uint32_t 
     *cache = sig;
     cv_begin(240, 76, C_BLACK);
     for (r = 0; r < 4u; r++) {
-        const track_t *t = &trk[i = bank ? NPART_STD + r : TRK4(r)];
-        uint32_t len = (uint32_t)clamp(t->p[P_SLEN], 1, 64), armed = i == rt;
+        const track_t *t;
+        uint32_t len, armed;
         int32_t y = (int32_t)r * 19;
         char b[16];
+        if ((i = BANKTRK(bank, r)) >= NTRK)
+            continue;
+        t = &trk[i], len = (uint32_t)clamp(t->p[P_SLEN], 1, 64), armed = i == rt;
         if (armed) cv_rect(0, y, 240, 18, TE_RED), cv_rect(1, y + 1, 238, 16, C_BLACK);
         cv_rect(4, y + 3, 12, 12, armed ? TE_COL[TCOL(i)] : TE_DIM[TCOL(i)]);
         if (i == TRK_DRUM) str_cpy(b, DRUM_KIT_NAMES[drum_kit()], sizeof b);

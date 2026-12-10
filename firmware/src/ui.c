@@ -579,7 +579,7 @@ UI_SMALL static void go_home(void)
 
 /* the parts' sounds at power-on (engine, preset): bass, pad, lead */
 static const uint8_t TRK_DEF[NPART][2] = {{0, 0}, {1, 0}, {4, 5},   /* ANALOG 808 BOOM, DIGITAL RHODES, SAMPLE LOFI FLUTE */
-                                           {ENGI_CHIP, 0}, {ENGI_CHIP, 8}, {ENGI_CHIP, 1}, {ENGI_CHIP, 7}};   /* ChipSloop: NES LEAD, GB LEAD, NES TRI BS, NZ HAT */
+                                           {ENGI_CHIP, 0}, {ENGI_CHIP, 8}};   /* ChipSloop: NES LEAD, GB LEAD */
 UI_SMALL static uint32_t trk_def_engine(uint32_t i) { return i < NPART ? TRK_DEF[i][0] : 0u; }
 
 UI_SMALL static int seq_is_empty(const track_t *t) { return track_empty(t); }
@@ -677,7 +677,7 @@ UI_SMALL static void set_engine_of(track_t *t, uint32_t ei)
     uint32_t i;
     if (is_drum(t))
         return;
-    ei = eng_fit(t, ei);                              /* (ChipSloop: no arena engine on tracks 4..7) */
+    ei = eng_fit(t, ei);                              /* (ChipSloop: no arena engine on tracks 4..5) */
     e = ENGINES[ei];
     fm1_irq_off();
     locks_restore(t);                                 /* (a lock in force: its base first, then the new sound) */
@@ -968,7 +968,7 @@ UI_SMALL static int preset_go_to(track_t *t, uint32_t n)
     if (e == NENGINES)
         return up_load_to(t, k);
     if (eng_fit(t, e) != e)
-        return 1;                                    /* (ChipSloop: not on tracks 4..7) */
+        return 1;                                    /* (ChipSloop: not on tracks 4..5) */
     if (e != t->eng_req)
         set_engine_of(t, e);
     apply_preset_to(t, k);

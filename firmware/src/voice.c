@@ -670,7 +670,7 @@ static void engine_block(track_t *t)
         if (t->xf_on && t->eng_req == ENGI_FM6 && ((fm6_pend >> ((uint32_t)(t - trk) % NPART)) & 1u))
             return;                                     /* (2.6) FM6: the new notes wait for the preset's patch
                                                          * (eng_fm6.c fm6_poll, main loop): not a note of the old */
-        t->engine = t->eng_req = (uint8_t)eng_fit(t, t->eng_req);   /* (ChipSloop: tracks 4..7, no arena engine) */
+        t->engine = t->eng_req = (uint8_t)eng_fit(t, t->eng_req);   /* (ChipSloop: tracks 4..5, no arena engine) */
         t->xf_on = 0;
         t->pold = 0;
         t->nmono = 0;

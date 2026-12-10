@@ -76,7 +76,7 @@ static volatile uint8_t arp_keep_req;    /* (2.7) bit per track: a sound loaded 
 static uint32_t trk_index(const track_t *t) { return (uint32_t)(t - trk); }
 
 /* the MIDI channel setting (1..16, 0 OFF) of track i: GLO > MIDI's for 1..3 and the drums; ChipSloop's extra tracks
- * 4..7: channels 4..7 */
+ * 4..5: channels 4..5 */
 static int32_t trk_ch_set(uint32_t i) { return i < NPART_STD ? song.g[G_CH1 + i] : i < NPART ? (int32_t)i + 1 : song.g[G_DRCH]; }
 static uint32_t trk_midi_ch(uint32_t i)    /* MIDI channel 0..15 of track i (keys -> MIDI out); 2.6: GLO > MIDI */
 {                                          /* (2.6: OFF is OFF, in and out: 0xFF, nothing sent) */

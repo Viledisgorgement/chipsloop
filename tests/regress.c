@@ -698,7 +698,7 @@ static int chk_hang(char *msg, uint32_t n)
     for (round = 0; round < 3u && !bad; round++) {
         host_tracks_init();
         for (k = 0; k < NPART; k++) {
-            host_preset(&trk[k], rnd(NENGINES), rnd(4));
+            host_preset(&trk[k], eng_fit(&trk[k], rnd(NENGINES)), rnd(4));   /* (ChipSloop: as the UI, eng_fit) */
             trk[k].p[P_VOICE] = (int16_t)rnd(4);
             trk[k].p[P_AMODE] = rnd(3) == 0 ? (int16_t)(1 + rnd(4)) : 0;
             trk[k].p[P_AHOLD] = 0;

@@ -569,15 +569,15 @@ UI_SMALL static void draw_tracks(void)
 {
     static uint8_t ts_bank;
     uint32_t c, col, bank = TIX4(song.sel) >= 4u, force = ui.force || bank != ts_bank;   /* (ChipSloop: four columns,
-                                                         * 1..3 and the drums, or the extra tracks 4..7 when one is selected) */
+                                                         * 1..3 and the drums, or the extra tracks 4..5 when one is selected) */
     ts_bank = (uint8_t)bank;
     if (force) {
         lcd_fill(0, Y_GRAPH, 240, H_GRAPH, C_BLACK);
         for (c = 0; c < NTRK; c++)
             ts.meter[c] = 0;
     }
-    for (col = 0; col < 4u; col++) {
-        track_t *t = &trk[c = bank ? NPART_STD + col : TRK4(col)];
+    for (col = 0; col < 4u && (c = BANKTRK(bank, col)) < NTRK; col++) {   /* (the screen is cleared when the bank changes) */
+        track_t *t = &trk[c];
         uint32_t x0 = col * 60u + 4u, sel = c == song.sel, lvl = trk_level(c), mute = !lvl || t->p[P_MUTE];
         uint32_t arm = (song.rec >> c) & 1u, st = arm ? (song.playing ? 1u : 2u) : mute ? 3u : 0u, sig;
         uint32_t len = t->p[P_SLEN] > 0 ? (uint32_t)t->p[P_SLEN] : 1u, row = 0xFFFFu;

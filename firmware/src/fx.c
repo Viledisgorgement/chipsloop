@@ -821,7 +821,7 @@ static void djf_process(int32_t *l, int32_t *r, uint32_t n)
 #define U_DRUMS (1u << NPART)
 #define U_ALL ((2u << NPART) - 1u)
 /* core 1 by default: SLOOP's last part and the drums; with ChipSloop's extra tracks also every other one of them
- * (4 and 6 of 4..7), so the two cores share the parts */
+ * (track 5 of 4..5), so the two cores share the parts */
 #if NPART > NPART_STD
 #define CPU1_DEF ((1u << (NPART_STD - 1u)) | ((0xAAAAu << NPART_STD) & ((1u << NPART) - 1u)) | U_DRUMS)
 #else
