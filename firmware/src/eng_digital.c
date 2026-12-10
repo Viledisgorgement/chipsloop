@@ -143,14 +143,15 @@ static const preset_t DIGITAL_PRESETS[] = {
     {"TUBE BELL", {4, 6, 1, 13, 50, 90, 0, 0}, {0, 100, 0, 90}, 0, 0, FX(0, 10, 25, 50)},
     {"FM PLUCK", {4, 2, 1, 3, 70, 15, 0, 0}, {0, 78, 0, 54}, 0, 0, FX(0, 10, 28, 30)},
     {"FM GRAND", {4, 1, 2, 12, 60, 40, 10, 0}, {0, 90, 20, 60}, 0, 0, FX(0, 20, 14, 30)},
-    /* ChipSloop: the Genesis (CHIP = OPN: the YM2612's DAC grit) */
-    {"GEN SLAP", {0, 1, 3, 1, 84, 28, 40, 1}, {0, 64, 60, 20}, 0, 1, FX(0, 0, 0, 6), XP(P_TRANS + 1, -12)},
-    {"GEN BASS", {0, 1, 1, 1, 60, 50, 70, 1}, {0, 60, 80, 20}, 0, 1, FX(0, 0, 0, 4), XP(P_TRANS + 1, -24)},
-    {"GEN BRASS", {4, 1, 1, 2, 70, 70, 30, 1}, {14, 80, 100, 30}, 0, 0, FX(0, 10, 14, 20)},
-    {"GEN LEAD", {6, 1, 2, 1, 50, 60, 90, 1}, {0, 70, 110, 30}, 0, 1, FX(0, 0, 26, 18), XP(P_LD_PIT + 1, 1, P_LRATE + 1, 90)},
+    /* ChipSloop: the Genesis (CHIP = OPN: the YM2612's DAC grit). FDBK kept at 10..12: past ~16 op 4's feedback
+     * turns to noise (v1.3: SLAP, BASS, LEAD were 40..90 and hissed) */
+    {"GEN SLAP", {0, 1, 3, 1, 70, 28, 10, 1}, {0, 64, 60, 20}, 0, 1, FX(0, 0, 0, 6), XP(P_TRANS + 1, -12)},
+    {"GEN BASS", {0, 1, 1, 1, 60, 50, 12, 1}, {0, 60, 80, 20}, 0, 1, FX(0, 0, 0, 4), XP(P_TRANS + 1, -24)},
+    {"GEN BRASS", {4, 1, 1, 2, 70, 70, 12, 1}, {14, 80, 100, 30}, 0, 0, FX(0, 10, 14, 20)},
+    {"GEN LEAD", {6, 1, 2, 1, 50, 60, 12, 1}, {0, 70, 110, 30}, 0, 1, FX(0, 0, 26, 18), XP(P_LD_PIT + 1, 1, P_LRATE + 1, 90)},
     {"GEN EPIANO", {4, 1, 1, 14, 80, 45, 0, 1}, {0, 82, 40, 55}, 0, 0, FX(0, 30, 18, 26)},
     {"GEN BELL", {4, 1, 1, 7, 60, 80, 0, 1}, {0, 95, 0, 80}, 0, 0, FX(0, 0, 26, 36)},
-    {"GEN ORGAN", {7, 2, 3, 4, 0, 60, 20, 1}, {0, 60, 120, 20}, 0, 0, FX(0, 20, 10, 20)},
+    {"GEN ORGAN", {7, 2, 3, 4, 0, 60, 12, 1}, {0, 60, 120, 20}, 0, 0, FX(0, 20, 10, 20)},
 };
 
 /* (after Clipper 1.2) UNISON (voice.c unison_spread): the four operators moved together by r (Q32) of a turn of
