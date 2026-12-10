@@ -758,6 +758,10 @@ static const struct { uint8_t kind, e; const char *name; } BANK[] = {
     {BK_FX, ENGI_NOISE, "VINYL"}, {BK_FX, ENGI_NOISE, "HISS"}, {BK_FX, ENGI_NOISE, "RISER"},
     {BK_FX, ENGI_NOISE, "NZ SNARE"}, {BK_FX, ENGI_NOISE, "BITCRUSH"}, {BK_FX, ENGI_NOISE, "RADIO"},
     {BK_FX, 3, "CHIP NOISE"},
+    /* ChipSloop: the CHIP engine */
+    {BK_LEAD, ENGI_CHIP, "NES LEAD"}, {BK_BASS, ENGI_CHIP, "NES TRI BS"}, {BK_STAB, ENGI_CHIP, "CHIP CHRD"},
+    {BK_PAD, ENGI_CHIP, "PWM PAD"}, {BK_PLUCK, ENGI_CHIP, "GB PLUCK"}, {BK_FX, ENGI_CHIP, "LASER"},
+    {BK_FX, ENGI_CHIP, "COIN"}, {BK_FX, ENGI_CHIP, "NZ HAT"},
 #if FELUCCA_SLICE
     {BK_FX, ENGI_SLICE, "BREAK 16"}, {BK_FX, ENGI_SLICE, "CHOP 8"}, {BK_FX, ENGI_SLICE, "REVERSE"},
     {BK_FX, ENGI_SLICE, "USR SLICE"},

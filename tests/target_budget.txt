@@ -11,6 +11,7 @@ analog_render 638
 digital_render 333
 phase_render 79
 lofi_render 128
+chip_render 121
 sample_render 126
 formant_render 314
 trio_render 341

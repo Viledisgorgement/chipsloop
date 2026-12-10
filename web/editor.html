@@ -2950,7 +2950,7 @@ function makeMockDevice(opt = {}) {
     E("OUT", ["KEYS", "SEQ"], 0), E("SYNC", ["INT", "USB", "TRS"], 0), E("IN", ["NOTES", "CLOCK", ...Array.from({ length: 16 }, (_, k) => `CH ${k + 1}`)], 0), D("CPU", F.INT, 0, 0, 0),
     D("SECT", F.INT, 1, 4, 1), E("NAME", NDASH, 0), E("LOAD", NGO, 0), E("SAVE", NGO, 0),
     E("ENG", ["ANALOG", "DIGITAL", "PHASE", "LOFI", "SAMPLE", "VOICE", "TRIO", "WHEEL",
-      "GRAIN", "FM6", "PHYS", "NOISE"], 0), E("SET", NGO, 0),
+      "GRAIN", "FM6", "PHYS", "NOISE", "CHIP"], 0), E("SET", NGO, 0),
     E("CLRSQ", NGO, 0), E("INIT", NGO, 0),
     E("CH4", ["OFF", ...Array.from({ length: 16 }, (_, i) => String(i + 1))], 10), D("LVL", F.INT, 0, 127, 100), D("REV", F.INT, 0, 127, 16),
     D("DUST", F.PCT, 0, 127, 0), D("DUCK", F.PCT, 0, 127, 0), D("FILT", F.FILT, -64, 63, 0),
@@ -3114,6 +3114,17 @@ function makeMockDevice(opt = {}) {
         P("NZ SNARE", [0, 20, 90, 30, 64, 0, 0, 0], [0, 60, 0, 44], 0),
         P("BITCRUSH", [0, 40, 90, 40, 64, 0, 0, 100], [0, 70, 110, 40], 0),
         P("RADIO", [2, 20, 70, 90, 64, 0, 60, 48], [10, 70, 120, 50], 0)] },
+    /* ChipSloop: the CHIP engine (firmware/src/eng_chip.c) */
+    { name: "CHIP", titles: ["TONE", "SEQ"], edit: [E("WAVE", ["P12", "P25", "P50", "P75", "TRI", "WAVE", "NOIS", "METL"], 2),
+        E("DUTY", ["FIX", "PLUK", "PLK2", "SWEL", "BLIP", "PWM", "PWMS", "ALT", "ALT2", "TRIL", "WAH", "THIN", "FAT", "BUZZ", "STEP", "RAND"], 0),
+        E("ENV", ["ADSR", "CONST", ...Array.from({ length: 16 }, (_, k) => "D" + k), ...Array.from({ length: 15 }, (_, k) => "L" + (k + 1))], 0),
+        D("SWP", F.INT, -63, 63, 0),
+        E("ARP", ["OFF", "OCT", "MAJ", "MIN", "5TH", "MAJ7", "MIN7", "SUS4", "DIM", "OCT2", "MAJ+", "MIN+", "UPDN", "TRL1", "TRL2", "POW"], 0),
+        D("SPD", F.INT, 1, 8, 1), D("VIB", F.PCT, 0, 127, 0), D("TONE", F.PCT, 0, 127, 127)],
+      presets: [P("NES LEAD", [2, 1, 0, 0, 0, 1, 50, 127], [0, 60, 100, 25], 1), P("NES TRI BS", [4, 0, 1, 0, 0, 1, 0, 127], [0, 50, 127, 10], 1),
+        P("CHIP CHRD", [1, 0, 0, 0, 2, 1, 0, 120], [0, 60, 100, 30], 0), P("PWM PAD", [2, 5, 0, 0, 0, 1, 30, 100], [50, 60, 110, 70], 0),
+        P("GB PLUCK", [5, 7, 6, 0, 0, 1, 0, 127], [0, 60, 100, 20], 0), P("LASER", [0, 0, 6, -40, 0, 1, 0, 127], [0, 60, 100, 20], 1),
+        P("COIN", [2, 4, 8, 0, 1, 4, 0, 127], [0, 60, 100, 10], 1), P("NZ HAT", [7, 0, 3, 0, 0, 1, 0, 127], [0, 30, 0, 10], 0)] },
   ];
   const FM6_E = ENG.findIndex((e) => e.name === "FM6"), FM6_BANK = 27, FM6_NPART = 3;
   const v9 = !opt.legacy && !opt.v3 && !opt.noBackup && !opt.v7 && !opt.v8;   /* SLOOP 2.4: FM6 patches */
