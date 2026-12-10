@@ -8,9 +8,17 @@
 #include <stdint.h>
 #define NVOICE 8                 /* voices per part, and the budget shared by all parts */
 #define NPOLY 8
-#define NPART 3                  /* synth parts: tracks 1..3 */
-#define NTRK 4                   /* + the drum track */
-#define TRK_DRUM 3
+#define NPART 7                  /* ChipSloop experimental: synth parts, tracks 1..7 */
+#define NTRK 8                   /* + the drum track (track 8) */
+#define TRK_DRUM 7
+#define NPART_STD 3              /* SLOOP's three synth parts: the project format, the engine arena */
+/* SLOOP's four tracks (1..3 and the drums), as a project, the web editor and the 4-key pages see them: their slot
+ * 0..3 <-> the track (the extra tracks have no slot: 0xFF) */
+#define TRK4(i) ((uint32_t)(i) < NPART_STD ? (uint32_t)(i) : TRK_DRUM)
+#define TIX4(k) ((uint32_t)(k) < NPART_STD ? (uint32_t)(k) : (uint32_t)(k) == TRK_DRUM ? NPART_STD : 0xFFu)
+#define MASK4(m) (((uint32_t)(m) & ((1u << NPART_STD) - 1u)) | (((uint32_t)(m) >> TRK_DRUM) & 1u) << NPART_STD)
+#define SEL4() (TIX4(song.sel) < 4u ? TIX4(song.sel) : 0u)
+#define TCOL(k) ((uint32_t)(k) == TRK_DRUM ? 3u : (uint32_t)(k) % 3u)   /* a track's colour (TE_COL): the drums' theirs */
 enum { V_POLY, V_MONO, V_LEGATO, V_UNISON };   /* P_VOICE */
 #define NSTEP 64
 #define HALF_FRAMES 256          /* I2S half buffer: 5.8 ms at 44.1 kHz */

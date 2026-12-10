@@ -62,30 +62,31 @@ UI_SMALL static void ed_live(const uint8_t *a, uint32_t na)
             break;
         case 6:                                         /* ROLL: the key 0x80 + note (keyboard_block leaves it alone) */
         case 7:                                         /* ERASE */
-            if (na >= (a[0] == 6u ? 5u : 4u) && a[1] < NTRK) {
-                track_t *t = &trk[a[1]];
+            if (na >= (a[0] == 6u ? 5u : 4u) && a[1] < 4u) {
+                uint32_t ti = TRK4(a[1]);
+                track_t *t = &trk[ti];
                 uint32_t nt = is_drum(t) ? a[2] & 15u : a[2] & 127u, down = a[a[0] == 6u ? 4 : 3] & 1u;
                 fm1_irq_off();
                 if (a[0] == 6u) {
                     for (i = 0; i < NROLL; i++)
-                        if (roll[i].on && roll[i].key == (0x80u | nt) && roll[i].trk == a[1])
+                        if (roll[i].on && roll[i].key == (0x80u | nt) && roll[i].trk == ti)
                             roll_end(i);
                     if (down)
                         roll_start(0x80u | nt, t, nt, a[3] & 3u);
                 } else if (down) {
-                    if (!erasing(t) || er_trk != a[1])
+                    if (!erasing(t) || er_trk != ti)
                         undo_erase_sess = (undo_sess += 4u) | 2u;
-                    if (er_trk != a[1]) {
+                    if (er_trk != ti) {
                         er_lanes = 0;
                         er_notes[0] = er_notes[1] = er_notes[2] = er_notes[3] = 0;
-                        er_trk = (uint8_t)a[1];
+                        er_trk = (uint8_t)ti;
                     }
                     if (is_drum(t))
                         er_lanes |= (uint16_t)(1u << nt);
                     else
                         er_notes[nt >> 5] |= 1u << (nt & 31u);
                     erase_now(t);
-                } else if (er_trk == a[1]) {
+                } else if (er_trk == ti) {
                     if (is_drum(t))
                         er_lanes &= (uint16_t)~(1u << nt);
                     else
@@ -95,15 +96,15 @@ UI_SMALL static void ed_live(const uint8_t *a, uint32_t na)
             }
             break;
         case 8:                                         /* the pattern: each change one undo */
-            if (na >= 4u && a[1] < NTRK) {
+            if (na >= 4u && a[1] < 4u) {
                 int32_t d = a[3] & 1u ? 1 : -1;
                 ui.step_sess = 0;
                 if (a[2] == 0u)
-                    pattern_rotate(&trk[a[1]], d);
+                    pattern_rotate(&trk[TRK4(a[1])], d);
                 else if (a[2] == 1u)
-                    pattern_length(&trk[a[1]], d);
+                    pattern_length(&trk[TRK4(a[1])], d);
                 else if (a[2] == 2u)
-                    pattern_transpose(&trk[a[1]], d);
+                    pattern_transpose(&trk[TRK4(a[1])], d);
                 ui.step_sess = 0;
                 sync_reload = 1;
             }
@@ -147,8 +148,8 @@ UI_SMALL static void ed_live(const uint8_t *a, uint32_t na)
             break;
         }
     }
-    for (i = 0; i < NTRK; i++) {
-        m |= (trk[i].p[P_MUTE] != 0) << i;
+    for (i = 0; i < 4u; i++) {
+        m |= (trk[TRK4(i)].p[P_MUTE] != 0) << i;
     }
     ed_b(a[0]);
     ed_b((song.playing != 0) | (transport_req != 0) << 1 | (arrangement_enabled != 0) << 2 |
@@ -160,9 +161,9 @@ UI_SMALL static void ed_live(const uint8_t *a, uint32_t na)
     ed_b(chain_n);
     ed_b(chain_i);
     ed_b(m);
-    ed_b(song.solo & 15u);
-    ed_b(song.rec & 15u);
-    ed_b(song.sel);
+    ed_b(MASK4(song.solo));
+    ed_b(MASK4(song.rec));
+    ed_b(SEL4());
     ed_b((uint32_t)(punch.req + 1));
     ed_b(clamp((int32_t)((song.cpu_q8 * 100u) >> 8), 0, 127));
     ed_b(arrangement_clock.index);
@@ -170,10 +171,10 @@ UI_SMALL static void ed_live(const uint8_t *a, uint32_t na)
     ed_b(arrangement_clock.bar);
     ed_b(arrangement.entry[arrangement_clock.index % ARR_STEPS].bars);
     ed_b(arrangement_ready() & 15u);
-    for (i = 0; i < NTRK; i++) {
-        int32_t pk = i == TRK_DRUM ? drums.peak : trk[i].peak, lg = 0;
-        ed_b(trk[i].seq_idx);
-        ed_b(trk_len(&trk[i]));
+    for (i = 0; i < 4u; i++) {
+        int32_t pk = i == NPART_STD ? drums.peak : trk[TRK4(i)].peak, lg = 0;
+        ed_b(trk[TRK4(i)].seq_idx);
+        ed_b(trk_len(&trk[TRK4(i)]));
         if (pk >= 64) {
             while ((pk >> lg) > 1)
                 lg++;

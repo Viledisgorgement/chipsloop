@@ -45,7 +45,8 @@ static inline void *fl_far(void *p) { void *volatile q = p; return q; }
 #define FL_FM6_LO       0x000E5000u                /* the FM6 patch bank (fm6_bank.c), A / B sectors; SLOOP 2.4 */
 #define FL_FM6_HI       0x000E7000u
 #define FL_USR4_LO      0x000E7000u                /* the user sample slot USR4 (eng_sample.c), 80 KiB; SLOOP 2.4 */
-#define FL_USR4_HI      0x000FB000u                /* (0xFB000..0xFBFFF stays free) */
+#define FL_USR4_HI      0x000FB000u                /* (0xFB000..0xFBFFF stays free); ChipSloop (more tracks): 0xF1000.. the
+                                                    * extra tracks (storage.c), USR4 40 KiB */
 /* [off, off + n) inside [lo, hi), without wrapping: off + n can overflow, and
  * the 1 MiB part ignores the high address bits, so a wrapped range lands low. */
 #define FL_IN(off, n, lo, hi) ((uint32_t)(off) >= (lo) && (uint32_t)(off) <= (hi) && \

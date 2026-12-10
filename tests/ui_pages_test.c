@@ -1407,7 +1407,7 @@ int main(int argc, char **argv)
         for (j = 0; j < NPAGES; j++) if (!strcmp(PAGES[j].title, "NOTES")) break;
         open_family(FAM_SEQ); ui.page = (uint8_t)j; ui.fam_last[FAM_SEQ] = (uint8_t)j; page_entered(); ui.force = 1; frames(2);
         b0 = ui.page;
-        for (j = 0; j < 3u; j++) { encs[panel.enc[EN_ALGO]] = 1; frames(2); }
+        for (j = 0; j < TRK_DRUM; j++) { encs[panel.enc[EN_ALGO]] = 1; frames(2); }
         check(song.sel == TRK_DRUM && ui.page == b0 && !page_for_drum(cur_page()) && !strcmp(PAGES[ui.page].title, "NOTES"),
               "STEP on the drum track: not a page for the drums (DRUM TRACK shown, no piano roll of the drum steps)");
         for (j = 0; j < NSTEP; j++) memset(&TDRUM->dstep[j], 0, sizeof(dstep_t));
@@ -1620,7 +1620,7 @@ int main(int argc, char **argv)
             frame();
             check(trk[1].eng_req == BANK[0].e && trk[1].preset == bank_pi[0] && !strncmp(ui.msg, "T2 PROG 0", 9),
                   "MIDI Program Change 0: track 2 takes the first sound of the PRESETS list (T2 PROG 0)");
-            pc_req[3] = 3;                                /* PC 2 on the drum channel: kit 2 */
+            pc_req[TRK_DRUM] = 3;                         /* PC 2 on the drum channel: kit 2 */
             frame();
             check(TDRUM->p[P_E0] == 2, "MIDI Program Change on the drum channel: kit 2");
             pc_req[1] = (uint8_t)(tot + 1u);              /* past the end: nothing */
@@ -1948,15 +1948,15 @@ int main(int argc, char **argv)
             check(ok, "LIVE: the pattern x2 / half (as EDIT + KNOB 2), each one undo");
             for (i = 0; i < trk_len(TDRUM); i++) dstep_set(&TDRUM->dstep[i], 0, LV_NORM, 0);
             song.playing = 0;
-            live(7, TRK_DRUM, 0, 1);
+            live(7, 3, 0, 1);                             /* (the editor's track 4: the drums, TRK4) */
             for (i = 0; i < trk_len(TDRUM); i++) any |= dstep_has(&TDRUM->dstep[i], 0);
             ok = !any && (er_lanes & 1u);
-            live(7, TRK_DRUM, 0, 0); ok &= !er_lanes;
+            live(7, 3, 0, 0); ok &= !er_lanes;
             check(ok, "LIVE: ERASE a drum sound (stopped: every step, as EDIT + key); let go: done");
-            live5(6, TRK_DRUM, 2, LV_NORM, 1); frames(4);
+            live5(6, 3, 2, LV_NORM, 1); frames(4);
             for (r = 0; r < NROLL; r++) on |= roll[r].on && roll[r].key == 0x82u;
             ok = on;
-            live5(6, TRK_DRUM, 2, LV_NORM, 0); on = 0;
+            live5(6, 3, 2, LV_NORM, 0); on = 0;
             for (r = 0; r < NROLL; r++) on |= roll[r].on;
             ok &= !on;
             check(ok, "LIVE: ROLL a drum sound while held (ARP up does not end the page's roll); let go: it ends");

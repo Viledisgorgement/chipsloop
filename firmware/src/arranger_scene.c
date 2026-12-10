@@ -16,7 +16,7 @@ static uint32_t section_bars(uint32_t s)
     uint32_t k, bars = 1;
     if (!proj_ok(p))
         return 1;
-    for (k = 0; k < NTRK; k++) {
+    for (k = 0; k < NTRK_P; k++) {
         uint32_t len = (uint32_t)clamp(p->t[k].p[P_SLEN], 1, NSTEP), u = div_units((uint32_t)p->t[k].p[P_SDIV] % NDIV_STEP);
         uint32_t b = (len * u + 4u * BEAT_U - 1u) / (4u * BEAT_U);   /* (64 x 8 beats fits 32 bits) */
         if (b > bars)
@@ -41,6 +41,7 @@ static void arrangement_apply(uint32_t scene)
         t->rskip_lanes = 0;
     }
     proj_apply(&proj_slot[scene], 0);
+    projx_apply(&projx_slot[scene]);
     sync_reload = 1;
     ui.force = 1;
 }
@@ -48,10 +49,12 @@ static void arrangement_apply(uint32_t scene)
 /* ---- song mode keeps the loop you made: PLAY in song mode puts it aside (each section then plays
  * over the tracks), STOP (or the song's end) brings it back */
 static project_t song_keep __attribute__((section(".pool")));
+static projx_t song_keep_x __attribute__((section(".lowram")));   /* (its extra tracks; the pool is full) */
 static uint8_t song_kept;
 static void song_backup(void)                  /* (audio ISR: seq_start) */
 {
     proj_capture(&song_keep);
+    projx_capture(&song_keep_x);
     song_kept = 1;
 }
 static void song_restore(void)                 /* (audio ISR: seq_stop) */
@@ -67,7 +70,8 @@ static void song_restore(void)                 /* (audio ISR: seq_stop) */
         trk[i].arp_ch[0] = trk[i].arp_ch[1] = trk[i].arp_ch[2] = 0;
     }
     proj_apply(&song_keep, 1);
-    song.sel = (uint8_t)(song_keep.sel < NTRK ? song_keep.sel : 0u);
+    projx_apply(&song_keep_x);
+    song.sel = (uint8_t)projx_sel(&song_keep, &song_keep_x);
     sync_reload = 1;
     ui.force = 1;
 }

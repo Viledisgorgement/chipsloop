@@ -820,6 +820,13 @@ static void djf_process(int32_t *l, int32_t *r, uint32_t n)
  * track's its own; TEXTURE, the THROWs' glide, FREEZE and the look-ahead limiter run on core 0 outside the units. */
 #define U_DRUMS (1u << NPART)
 #define U_ALL ((2u << NPART) - 1u)
+/* core 1 by default: SLOOP's last part and the drums; with ChipSloop's extra tracks also every other one of them
+ * (4 and 6 of 4..7), so the two cores share the parts */
+#if NPART > NPART_STD
+#define CPU1_DEF ((1u << (NPART_STD - 1u)) | ((0xAAAAu << NPART_STD) & ((1u << NPART) - 1u)) | U_DRUMS)
+#else
+#define CPU1_DEF ((1u << (NPART - 1u)) | U_DRUMS)
+#endif
 
 /* the drum track's INSERT (2.6): its left, right and the two sends, each through its own state, the same settings */
 static void drum_insert(int32_t *l, int32_t *r, int32_t *v, int32_t *d, uint32_t n)
@@ -905,7 +912,7 @@ static void cpu1_units_job(uint32_t arg)                /* core 1's job: the uni
  * less the parts that must stay here (above) */
 static uint32_t units_split(void)
 {
-    uint32_t mask = cpu1_units < 0 ? (1u << (NPART - 1u)) | U_DRUMS : (uint32_t)cpu1_units & U_ALL, k, nform = 0;
+    uint32_t mask = cpu1_units < 0 ? CPU1_DEF : (uint32_t)cpu1_units & U_ALL, k, nform = 0;
     if (!mask)
         return 0;
     for (k = 0; k < NPART; k++)

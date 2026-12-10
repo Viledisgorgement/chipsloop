@@ -107,7 +107,7 @@ UI_SMALL static uint32_t ed_smp_slot(uint32_t k) { return SMP_USER_OFF(k); }
 UI_SMALL static void ed_smp_inval(uint32_t k)
 {
     fm1_irq_off();
-    fl_inval(ed_smp_slot(k), SMP_USER_SIZE);
+    fl_inval(ed_smp_slot(k), SMP_USER_SZ(k));
     fm1_irq_on();
 }
 UI_SMALL static int ed_smp_erase(uint32_t k, uint32_t all)  /* header sector, or the whole slot */
@@ -117,7 +117,7 @@ UI_SMALL static int ed_smp_erase(uint32_t k, uint32_t all)  /* header sector, or
     usr_nz[k] = 0;
     for (i = 0; i < 16u; i++)
         usr_zone[k][i].n = 0;                     /* a sounding voice ends instead of reading 0xFF */
-    for (i = 0; i < (all ? SMP_USER_SIZE / 0x1000u : 1u) && !rc; i++) {
+    for (i = 0; i < (all ? SMP_USER_SZ(k) / 0x1000u : 1u) && !rc; i++) {
         rc = fl_erase4k_quiet(ed_smp_slot(k) + i * 0x1000u, &took);
         fm1_wdt_feed();
     }
@@ -133,7 +133,7 @@ UI_SMALL static int ed_smp_end(uint32_t k, const uint8_t *a, uint32_t na)
     if (ed_unpack7(a, na, ed_smp_buf, sizeof(smp_user_hdr_t)) != sizeof(smp_user_hdr_t))
         return 1;
     if (h->magic != SMP_USER_MAGIC || h->version != 1 || !h->nz || h->nz > 16u ||
-        h->data_len > SMP_USER_SIZE - SMP_USER_DATA)
+        h->data_len > SMP_USER_SZ(k) - SMP_USER_DATA)
         return 2;
     for (i = 0; i < h->nz; i++)                    /* the zones checked before anything is written */
         if (!smp_zone_ok(&h->zone[i], h->data_len))
@@ -162,7 +162,7 @@ UI_SMALL static uint32_t ed_eng(const track_t *t) { return is_drum(t) ? NENGINES
 #define ED_NV (P_COUNT + G_COUNT)
 /* v4: the parameters of the tracks that are not selected which TRACK_CHANGED follows (the mixer) */
 static const uint8_t ED_TIDS[3] = {P_LEVEL, P_PAN, P_MUTE};
-#define ED_NT (NTRK * 3u)
+#define ED_NT (4u * 3u)                        /* (ChipSloop: the editor sees SLOOP's four tracks, TRK4) */
 static struct {
     uint8_t on, eng, preset, sel;
     uint8_t v4;                                          /* WATCH bit 1: TRACK_CHANGED pushes too */
@@ -279,7 +279,7 @@ UI_SMALL static void ed_shadow(void)                              /* the editor 
     for (i = 0; i < NSTEP; i++)
         ed_w.st[i] = ed_step_sig(TSEL, i);
     for (i = 0; i < ED_NT; i++)
-        ed_w.tv[i] = trk[i / 3u].p[ED_TIDS[i % 3u]];
+        ed_w.tv[i] = trk[TRK4(i / 3u)].p[ED_TIDS[i % 3u]];
     ed_w.eng = (uint8_t)ed_eng(TSEL);
     ed_w.preset = TSEL->preset;
     ed_w.sel = song.sel;
@@ -293,9 +293,9 @@ UI_SMALL static void ed_known(uint32_t k, uint32_t id)            /* the editor'
         ed_w.v[id] = trk[k].p[id];
         return;
     }
-    for (j = 0; j < 3u; j++)
+    for (j = 0; j < 3u && TIX4(k) < 4u; j++)
         if (ED_TIDS[j] == id)
-            ed_w.tv[k * 3u + j] = trk[k].p[id];
+            ed_w.tv[TIX4(k) * 3u + j] = trk[k].p[id];
 }
 
 UI_SMALL static void ed_sync(void)                                /* main loop */
@@ -315,7 +315,7 @@ UI_SMALL static void ed_sync(void)                                /* main loop *
         ed_begin(ED_RELOAD);
         ed_b(ed_eng(TSEL));
         ed_b(TSEL->preset);
-        ed_b(song.sel);
+        ed_b(SEL4());
         ed_send();
         return;
     }
@@ -328,7 +328,7 @@ UI_SMALL static void ed_sync(void)                                /* main loop *
         ed_w.st[i] = h;
         ed_begin(ED_STEP_CHANGED);
         ed_b(i);
-        ed_b(song.sel);
+        ed_b(SEL4());
         ed_send();
         n++;
     }
@@ -351,8 +351,8 @@ UI_SMALL static void ed_sync(void)                                /* main loop *
     }
     for (i = 0; ed_w.v4 && i < ED_NT && n < ED_PUSH_MAX; i++) {   /* v4: the other tracks' mix */
         uint32_t k = (ed_w.tpos + i) % ED_NT, tr = k / 3u, id = ED_TIDS[k % 3u];
-        int16_t v = trk[tr].p[id];
-        if (tr == song.sel || v == ed_w.tv[k] || (uint16_t)(now - ed_w.tt[k]) < 20u)
+        int16_t v = trk[TRK4(tr)].p[id];
+        if (TRK4(tr) == song.sel || v == ed_w.tv[k] || (uint16_t)(now - ed_w.tt[k]) < 20u)
             continue;                                    /* (the selected track: CHANGED above) */
         if (!ed_room())
             return;
@@ -460,7 +460,7 @@ UI_SMALL static const uint8_t *ed_bk_obj(uint32_t id, uint32_t *len)   /* 0 = no
     if (id >= 32u && id < 32u + SMP_USER_SLOTS) {
         const smp_user_hdr_t *h = (const smp_user_hdr_t *)smp_user_xip(id - 32u);
         if (h->magic == SMP_USER_MAGIC && h->version == 1u && h->nz && h->nz <= 16u &&
-            h->data_len <= SMP_USER_SIZE - SMP_USER_DATA)
+            h->data_len <= SMP_USER_SZ(id - 32u) - SMP_USER_DATA)
             *len = SMP_USER_DATA + h->data_len;
         return smp_user_xip(id - 32u);
     }
@@ -675,6 +675,7 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
     uint32_t cmd = f[3], i;
     const uint8_t *a = f + 4;
     uint32_t na = n - 4u;
+    uint32_t et = na && f[4] < 4u ? TRK4(f[4]) : 0xFFu;   /* a track command's track (the editor's 0..3, TRK4) */
     int16_t *vp;
     const param_desc_t *d;
     ed_begin(cmd);
@@ -705,7 +706,7 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
         ed_b(P_E0);
         for (i = 0; i < NENGINES; i++)
             ed_str(ENGINES[i]->name, 8);
-        ed_b(NTRK);                                       /* v3 */
+        ed_b(4u);                                         /* v3 (ChipSloop: SLOOP's four tracks, TRK4) */
         ed_b(ED_PROTO);                                   /* v5..: the protocol version (9: FM6 patches, 10: SYN kits) */
         break;
     case ED_GET:
@@ -819,7 +820,7 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
             return;
         off = (uint32_t)a[1] | (uint32_t)a[2] << 7 | (uint32_t)a[3] << 14;
         len = ed_unpack7(a + 4, na - 4u, ed_smp_buf, 256u);
-        if (off < SMP_USER_DATA || (off & 0xFFu) || !len || off + len > SMP_USER_SIZE)
+        if (off < SMP_USER_DATA || (off & 0xFFu) || !len || off + len > SMP_USER_SZ(a[0]))
             rc = 1;
         else if (usr_nz[a[0]] || !ed_smp_open[a[0]])
             rc = 4;                                        /* slot in use: SMP_BEGIN first (voices read it) */
@@ -965,37 +966,38 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
         ed_b(0);
         break;
     case ED_TRACK:                                         /* [track] -> selected, NTRK, per track: engine, preset, level, mute, armed */
-        if (na >= 1u && a[0] < NTRK && a[0] != song.sel) {
-            track_select(a[0]);
+        if (na >= 1u && et < NTRK && et != song.sel) {
+            track_select(et);
             if (ed_w.on)
                 ed_shadow();                               /* the editor re-reads it: no RELOAD for this */
         }
-        ed_b(song.sel);
-        ed_b(NTRK);
-        for (i = 0; i < NTRK; i++) {
-            ed_b(ed_eng(&trk[i]));
-            ed_b(trk[i].preset);
-            ed_v(i == TRK_DRUM ? song.g[G_DRLVL] : trk[i].p[P_LEVEL]);
-            ed_b(trk[i].p[P_MUTE] != 0);
-            ed_b((song.rec >> i) & 1u);
+        ed_b(SEL4());
+        ed_b(4u);
+        for (i = 0; i < 4u; i++) {
+            const track_t *u = &trk[TRK4(i)];
+            ed_b(ed_eng(u));
+            ed_b(u->preset);
+            ed_v(i == NPART_STD ? song.g[G_DRLVL] : u->p[P_LEVEL]);
+            ed_b(u->p[P_MUTE] != 0);
+            ed_b((song.rec >> TRK4(i)) & 1u);
         }
         ed_b(song.solo & 15u);                            /* v5: the tracks soloed */
         break;
     case ED_TRACK_MIX: {                                   /* track [, level v14, mute] -> track, level, mute */
         track_t *t;
         int16_t *lv;
-        if (na < 1u || a[0] >= NTRK)
+        if (na < 1u || et >= NTRK)
             return;
-        t = &trk[a[0]];
-        lv = a[0] == TRK_DRUM ? &song.g[G_DRLVL] : &t->p[P_LEVEL];
+        t = &trk[et];
+        lv = et == TRK_DRUM ? &song.g[G_DRLVL] : &t->p[P_LEVEL];
         if (na >= 4u) {
             *lv = (int16_t)clamp(ed_rv(a + 1), 0, 127);
             t->p[P_MUTE] = (int16_t)(a[3] ? 1 : 0);
-            if (a[0] == TRK_DRUM)                          /* the editor's own change: no push */
+            if (et == TRK_DRUM)                          /* the editor's own change: no push */
                 ed_w.v[P_COUNT + G_DRLVL] = *lv;
             else
-                ed_known(a[0], P_LEVEL);
-            ed_known(a[0], P_MUTE);
+                ed_known(et, P_LEVEL);
+            ed_known(et, P_MUTE);
             ui.force = 1;
         }
         ed_b(a[0]);
@@ -1004,28 +1006,28 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
         break;
     }
     case ED_TRACK_DUMP:                                    /* track -> track, engine, preset, P_COUNT x v14 */
-        if (na < 1u || a[0] >= NTRK)
+        if (na < 1u || et >= NTRK)
             return;
         ed_b(a[0]);
-        ed_b(ed_eng(&trk[a[0]]));
-        ed_b(trk[a[0]].preset);
+        ed_b(ed_eng(&trk[et]));
+        ed_b(trk[et].preset);
         for (i = 0; i < P_COUNT; i++)
-            ed_v(trk[a[0]].p[i]);
+            ed_v(trk[et].p[i]);
         break;
     case ED_TRACK_STEP:                                    /* track, index [, step] -> track, index, step (as STEP_GET) */
-        if (na < 2u || a[0] >= NTRK || a[1] >= NSTEP)
+        if (na < 2u || et >= NTRK || a[1] >= NSTEP)
             return;
         if (na >= 10u) {
             fm1_irq_off();
-            ed_step_in(&trk[a[0]], a[1], a + 2, na - 2u);
+            ed_step_in(&trk[et], a[1], a + 2, na - 2u);
             fm1_irq_on();
             ui.force = 1;
         }
-        if (a[0] == song.sel)
-            ed_w.st[a[1]] = ed_step_sig(&trk[a[0]], a[1]);
+        if (et == song.sel)
+            ed_w.st[a[1]] = ed_step_sig(&trk[et], a[1]);
         ed_b(a[0]);
         ed_b(a[1]);
-        ed_step_out(&trk[a[0]], a[1]);
+        ed_step_out(&trk[et], a[1]);
         break;
     case ED_DRUM_STEP: {                                   /* index [, on 16 bits, lvl 32 bits, rat 32 bits as 7-bit groups]
                                                             * -> index, on (3), lvl (5), rat (5): the drum track's 16 lanes */
@@ -1063,14 +1065,14 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
     }
     case ED_TRACK_PARAM: {                                 /* track, id [, v14] -> track, id, v14 */
         track_t *t;
-        if (na < 2u || a[0] >= NTRK || a[1] >= P_COUNT)
+        if (na < 2u || et >= NTRK || a[1] >= P_COUNT)
             return;
-        t = &trk[a[0]];
+        t = &trk[et];
         d = ed_tdesc(t, a[1]);
         if (na >= 4u) {
             if (d->max > d->min)                           /* as SET: clamped; a fixed value stays */
                 t->p[a[1]] = (int16_t)clamp(ed_rv(a + 2), d->min, d->max);
-            ed_known(a[0], a[1]);
+            ed_known(et, a[1]);
             ui.force = 1;
         }
         ed_b(a[0]);
@@ -1082,9 +1084,9 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
     case ED_LOCK_GET: {                                    /* track -> track, n, n x (step, param, v14) */
         const track_t *t;
         uint32_t n = 0;
-        if (na < 1u || a[0] >= NTRK)
+        if (na < 1u || et >= NTRK)
             return;
-        t = &trk[a[0]];
+        t = &trk[et];
         for (i = 0; i < NLOCK; i++)
             n += t->lock[i].step < NSTEP;
         ed_b(a[0]);
@@ -1102,9 +1104,9 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
         track_t *t;
         uint32_t rc = 0, has;
         int k;
-        if (na < 3u || a[0] >= NTRK)
+        if (na < 3u || et >= NTRK)
             return;
-        t = &trk[a[0]];
+        t = &trk[et];
         if (a[1] >= NSTEP || a[2] >= P_COUNT)
             rc = 1;
         else if (!p_lockable(a[2]))
@@ -1117,7 +1119,7 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
                 lock_del(t, a[1], a[2]);
             fm1_irq_on();
             ui.force = 1;
-            if (a[0] == song.sel)
+            if (et == song.sel)
                 ed_w.st[a[1]] = ed_step_sig(t, a[1]);     /* the editor's own change: no push */
         }
         k = rc == 1u ? -1 : lock_find(t, a[1], a[2], 0);
@@ -1131,22 +1133,22 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
         break;
     }
     case ED_MICRO_GET:                                     /* track -> track, NSTEP x (nudge + 64) */
-        if (na < 1u || a[0] >= NTRK)
+        if (na < 1u || et >= NTRK)
             return;
         ed_b(a[0]);
         for (i = 0; i < NSTEP; i++)
-            ed_b((uint32_t)(trk[a[0]].micro[i] + 64));
+            ed_b((uint32_t)(trk[et].micro[i] + 64));
         break;
     case ED_MICRO_SET: {                                   /* track, step, nudge + 64 -> track, step, nudge + 64 (clamped) */
         track_t *t;
-        if (na < 3u || a[0] >= NTRK || a[1] >= NSTEP)
+        if (na < 3u || et >= NTRK || a[1] >= NSTEP)
             return;
-        t = &trk[a[0]];
+        t = &trk[et];
         fm1_irq_off();
         t->micro[a[1]] = (int8_t)clamp((int32_t)a[2] - 64, MICRO_MIN, MICRO_MAX);
         fm1_irq_on();
         ui.force = 1;
-        if (a[0] == song.sel)
+        if (et == song.sel)
             ed_w.st[a[1]] = ed_step_sig(t, a[1]);
         ed_b(a[0]);
         ed_b(a[1]);
@@ -1155,10 +1157,10 @@ UI_SMALL static void ed_handle(const uint8_t *f, uint32_t n)   /* f: the bytes b
     }
     /* v8 (SLOOP 2.4): the steps' fill conditions (core.h FC_*, seq.c step_fill): 2 bits a step, as stored */
     case ED_FILL_GET:                                      /* track -> track, pack7 of the NSTEP / 4 bytes */
-        if (na < 1u || a[0] >= NTRK)
+        if (na < 1u || et >= NTRK)
             return;
         ed_b(a[0]);
-        ed_pack7(trk[a[0]].fill, NSTEP / 4u);
+        ed_pack7(trk[et].fill, NSTEP / 4u);
         break;
     case ED_FILL_SET: {                                    /* track, step, cond -> track, step, cond (3 -> 0) */
         track_t *t;

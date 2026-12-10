@@ -460,8 +460,8 @@ static void trk_note_on(track_t *t, uint32_t note, uint32_t vel)
     uint32_t any = 0, i, mode = (uint32_t)t->p[P_VOICE];
     if (trk_silent(t))
         return;                                         /* MUTE, or another track soloed */
-    vis_hit |= (uint8_t)(1u << ((uint32_t)(t - trk) & 3u));
-    vis_note[(uint32_t)(t - trk) & 3u] = (uint8_t)note;
+    vis_hit |= (uint8_t)(1u << TCOL(t - trk));
+    vis_note[TCOL(t - trk)] = (uint8_t)note;
     if (is_drum(t)) {                                   /* the drum track: GM drums (drums.c) */
         if (note == 35u || note == 36u)
             vis_kick_hit = 1;
@@ -670,7 +670,7 @@ static void engine_block(track_t *t)
         if (t->xf_on && t->eng_req == ENGI_FM6 && ((fm6_pend >> ((uint32_t)(t - trk) % NPART)) & 1u))
             return;                                     /* (2.6) FM6: the new notes wait for the preset's patch
                                                          * (eng_fm6.c fm6_poll, main loop): not a note of the old */
-        t->engine = t->eng_req % NENGINES;
+        t->engine = t->eng_req = (uint8_t)eng_fit(t, t->eng_req);   /* (ChipSloop: tracks 4..7, no arena engine) */
         t->xf_on = 0;
         t->pold = 0;
         t->nmono = 0;

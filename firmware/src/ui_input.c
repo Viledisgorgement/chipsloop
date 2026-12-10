@@ -130,9 +130,9 @@ UI_SMALL static uint32_t keys_lit(void)
         return scale_keys(0) & ~(blink ? 0u : scale_keys(1));
     case LY_MIX:                                   /* tracks heard: 1..4; soloed: 5..8; a fill: 9, armed / on: 10; tap: the beat */
         for (i = 0; i < 4u; i++) {
-            if (!trk_silent(&trk[i]))
+            if (!trk_silent(&trk[TRK4(i)]))
                 m |= 1u << key_of_white(i);
-            if ((song.solo >> i) & 1u)
+            if ((song.solo >> TRK4(i)) & 1u)
                 m |= 1u << key_of_white(4u + i);
         }
         if (fill_now)

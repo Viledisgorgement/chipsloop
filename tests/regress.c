@@ -292,10 +292,10 @@ static void job_song(const job_t *j)
     if (j->arg) {
         static const int16_t S[4][4] = {{SL_STUT, 9, 1, 127}, {SL_GATE, 1, 1, 127}, {0, 1, 1, 127},
                                         {SL_STUT, 12, 2, 110}};
-        for (i = 0; i < NTRK; i++) {
+        for (i = 0; i < 4u; i++) {                     /* (ChipSloop: 1..3 and the drums, TRK4) */
             uint32_t k;
             for (k = 0; k < 4u; k++)
-                trk[i].p[P_SLCR + k] = S[i][k];
+                trk[TRK4(i)].p[P_SLCR + k] = S[i][k];
         }
         song.g[G_SWING] = 20;
     }

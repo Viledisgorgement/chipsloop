@@ -312,7 +312,7 @@ UI_SMALL static int up_load_to(track_t *t, uint32_t k)       /* user preset k in
         arp_keep_req |= (uint8_t)(1u << trk_index(t));  /* (2.7: its notes too) */
     panic_req |= (uint8_t)(1u << trk_index(t));
     fm1_irq_off();                                      /* the audio ISR must not see half a sound */
-    t->eng_req = r->engine;
+    t->eng_req = (uint8_t)eng_fit(t, r->engine);
     for (i = 0; i < P_COUNT; i++)
         t->p[i] = v[i];
     t->preset = 0;

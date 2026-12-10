@@ -578,7 +578,8 @@ UI_SMALL static void go_home(void)
  * writes the sequencer: every pattern is the one the player records or enters. */
 
 /* the parts' sounds at power-on (engine, preset): bass, pad, lead */
-static const uint8_t TRK_DEF[NPART][2] = {{0, 0}, {1, 0}, {4, 5}};   /* ANALOG 808 BOOM, DIGITAL RHODES, SAMPLE LOFI FLUTE */
+static const uint8_t TRK_DEF[NPART][2] = {{0, 0}, {1, 0}, {4, 5},   /* ANALOG 808 BOOM, DIGITAL RHODES, SAMPLE LOFI FLUTE */
+                                           {ENGI_CHIP, 0}, {ENGI_CHIP, 8}, {ENGI_CHIP, 1}, {ENGI_CHIP, 7}};   /* ChipSloop: NES LEAD, GB LEAD, NES TRI BS, NZ HAT */
 UI_SMALL static uint32_t trk_def_engine(uint32_t i) { return i < NPART ? TRK_DEF[i][0] : 0u; }
 
 UI_SMALL static int seq_is_empty(const track_t *t) { return track_empty(t); }
@@ -676,6 +677,8 @@ UI_SMALL static void set_engine_of(track_t *t, uint32_t ei)
     uint32_t i;
     if (is_drum(t))
         return;
+    ei = eng_fit(t, ei);                              /* (ChipSloop: no arena engine on tracks 4..7) */
+    e = ENGINES[ei];
     fm1_irq_off();
     locks_restore(t);                                 /* (a lock in force: its base first, then the new sound) */
     sound_change(t);                                  /* (2.6: the sound as it is, before anything new is written) */
@@ -964,6 +967,8 @@ UI_SMALL static int preset_go_to(track_t *t, uint32_t n)
     e = base_at(n, &k);                              /* (2.7: the list without the favourites: PC n as before) */
     if (e == NENGINES)
         return up_load_to(t, k);
+    if (eng_fit(t, e) != e)
+        return 1;                                    /* (ChipSloop: not on tracks 4..7) */
     if (e != t->eng_req)
         set_engine_of(t, e);
     apply_preset_to(t, k);
@@ -1087,7 +1092,7 @@ UI_SMALL static uint32_t ml_count(void)
 UI_SMALL static uint32_t ml_learn(uint32_t cc, uint32_t k, uint32_t id)
 {
     uint32_t i, e;
-    if (!ml_free_cc(cc) || k >= NTRK || id >= P_COUNT)
+    if (!ml_free_cc(cc) || (k = TIX4(k)) >= 4u || id >= P_COUNT)   /* (2 bits: 1..3 and the drums, TRK4) */
         return 2;
     for (i = 0; i < ML_N; i++)
         if ((e = ml_tab[i]) >> 9 && ((e & 127u) == cc || ((e >> 9) == ml_code(id) && ((e >> 7) & 3u) == k)))

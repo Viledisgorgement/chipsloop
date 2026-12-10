@@ -36,6 +36,17 @@ Free and open source (GPL-3.0), based on <a href="https://github.com/hugelton/Fe
 
 **Compatibility.** Projects, presets and backups from SLOOP load as they are. A ChipSloop project opened on SLOOP plays a CHIP track with that track's default sound, and a ChipSloop drum kit as SYN4. The version reads `SLOOP 2.8.5 CHIP`.
 
+### Experimental: eight tracks (branch `more-tracks`)
+
+A test build with **seven synth tracks and the drums** (8 tracks, as on the Loom8), not yet on the main ChipSloop branch.
+
+- **Tracks 1–3 and the drums work as before.** Tracks 4–7 are new synth tracks, set to CHIP (NES LEAD, GB LEAD, NES TRI BS, NZ HAT). The drums are track 8.
+- **Choosing a track:** turn ALGORITHM. TRACKS shows four at a time: 1–3 and the drums, or 4–7 when one of those is selected.
+- **Engines on tracks 4–7:** all except GRAIN, FM6, PHYS and DRAWBAR, which need memory the FM-1 only has for three tracks. A heavy sound picked there plays as CHIP. The SLICER effect is off on tracks 4–7.
+- **MIDI:** tracks 4–7 take channels 4–7, in and out. MIDI LEARN, the MIX layer's mute and solo keys and the web editor see tracks 1–3 and the drums.
+- **Saving:** a section or the working project keeps tracks 1–3 and the drums in SLOOP's format, so SLOOP and ChipSloop still open it. Tracks 4–7 are saved beside it, in flash taken from the end of the USR4 sample slot. **USR4 holds 40 KiB (about 3.5 s) in this build**, half of before, and a longer sample in USR4 must be loaded again.
+- The second processor core takes tracks 3, 5 and 7 and the drums, and the first core takes the rest.
+
 Build and test as for SLOOP ([BUILDING.md](BUILDING.md)). The [fm1-emu](https://github.com/joakimeriksson/fm1-emu) emulator runs ChipSloop builds unchanged, so you can try one before installing it.
 
 ---

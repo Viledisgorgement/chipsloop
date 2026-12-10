@@ -46,7 +46,10 @@ static const uint16_t SL_PAT[SL_NPAT] = {
 };
 static const uint8_t SL_DEN[6] = {2, 4, 8, 3, 6, 12};   /* P_SLRATE (N_SLDIV): a step = 1 / DEN beats */
 
-static int16_t sl_buf[NTRK][SL_LEN] __attribute__((section(".pool")));
+/* ChipSloop (more tracks): a buffer for the first NPART_STD parts and the drums only (no SLICER on the extra tracks) */
+#define SL_NBUF (NPART_STD + 1u)
+#define SL_BUF(k) ((k) < NPART_STD ? (k) : (k) == TRK_DRUM ? NPART_STD : SL_NBUF)
+static int16_t sl_buf[SL_NBUF][SL_LEN] __attribute__((section(".pool")));
 typedef struct {
     uint32_t pos, len;           /* clock units into the step, its length */
     uint32_t base;               /* the step without swing (units) */
@@ -154,7 +157,7 @@ static void slicer_track(const track_t *t, int32_t *b, uint32_t n)
 {
     uint32_t k = (uint32_t)(t - trk), i = 0, bpm = (uint32_t)song.g[G_BPM];
     sl_t *s = &sl[k];
-    int act = b && (t->p[P_SLCR] != SL_OFF || s->gc || s->w);
+    int act = b && SL_BUF(k) < SL_NBUF && (t->p[P_SLCR] != SL_OFF || s->gc || s->w);
     while (i < n) {
         uint32_t m, left;
         while (s->pos >= s->len)
@@ -162,7 +165,7 @@ static void slicer_track(const track_t *t, int32_t *b, uint32_t n)
         left = (s->len - s->pos + bpm - 1u) / bpm;  /* samples to the boundary */
         m = left < n - i ? left : n - i;
         if (act)
-            sl_seg(t, s, sl_buf[k], b + i, m, left);
+            sl_seg(t, s, sl_buf[SL_BUF(k)], b + i, m, left);
         s->pos += m * bpm;
         i += m;
     }
