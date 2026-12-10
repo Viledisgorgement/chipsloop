@@ -3,7 +3,7 @@
 /* Felucca user interface. Four columns map to KNOB 1..4. Rendering is lazy:
  * every element remembers what it last drew and is redrawn only on change. */
 #ifndef FELUCCA_VERSION
-#define FELUCCA_VERSION "SLOOP 2.8.5"  /* the beat machine firmware for the FM-1 (based on Felucca) */
+#define FELUCCA_VERSION "SLOOP 2.8.5 CHIP"   /* ChipSloop: SLOOP 2.8.5 with the CHIP engine (SLOOP's number first: the editor reads it) */
 #endif
 static void project_save(uint32_t slot);
 static void arrangement_save(void);
@@ -762,6 +762,14 @@ static const struct { uint8_t kind, e; const char *name; } BANK[] = {
     {BK_LEAD, ENGI_CHIP, "NES LEAD"}, {BK_BASS, ENGI_CHIP, "NES TRI BS"}, {BK_STAB, ENGI_CHIP, "CHIP CHRD"},
     {BK_PAD, ENGI_CHIP, "PWM PAD"}, {BK_PLUCK, ENGI_CHIP, "GB PLUCK"}, {BK_FX, ENGI_CHIP, "LASER"},
     {BK_FX, ENGI_CHIP, "COIN"}, {BK_FX, ENGI_CHIP, "NZ HAT"},
+    {BK_LEAD, ENGI_CHIP, "GB LEAD"}, {BK_LEAD, ENGI_CHIP, "GB THIN LD"}, {BK_BASS, ENGI_CHIP, "GB WAVBASS"},
+    {BK_BASS, ENGI_CHIP, "GB SUB"}, {BK_PLUCK, ENGI_CHIP, "GB BEEP"}, {BK_PLUCK, ENGI_CHIP, "GB ARP"},
+    {BK_PLUCK, ENGI_CHIP, "GB ARP MIN"}, {BK_PLUCK, ENGI_CHIP, "GB BELL"}, {BK_PAD, ENGI_CHIP, "GB PAD"},
+    {BK_LEAD, ENGI_CHIP, "GB VOX"}, {BK_FX, ENGI_CHIP, "GB KICK"}, {BK_FX, ENGI_CHIP, "GB SNARE"},
+    {BK_PLUCK, ENGI_CHIP, "NES PLUCK"}, {BK_STAB, ENGI_CHIP, "NES BRASS"}, {BK_PLUCK, ENGI_CHIP, "NES ARP"},
+    {BK_FX, ENGI_CHIP, "NES KICK"}, {BK_FX, ENGI_CHIP, "1UP"}, {BK_LEAD, ENGI_CHIP, "SID PWM LD"},
+    {BK_BASS, ENGI_CHIP, "SID BASS"}, {BK_STAB, ENGI_CHIP, "SID CHORD"}, {BK_FX, ENGI_CHIP, "JUMP"},
+    {BK_FX, ENGI_CHIP, "POWER UP"}, {BK_FX, ENGI_CHIP, "EXPLODE"},
 #if FELUCCA_SLICE
     {BK_FX, ENGI_SLICE, "BREAK 16"}, {BK_FX, ENGI_SLICE, "CHOP 8"}, {BK_FX, ENGI_SLICE, "REVERSE"},
     {BK_FX, ENGI_SLICE, "USR SLICE"},

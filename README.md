@@ -15,6 +15,27 @@ Free and open source (GPL-3.0), based on <a href="https://github.com/hugelton/Fe
 
 ---
 
+## ChipSloop
+
+**ChipSloop** is a fork of SLOOP 2.8.5 for chiptune, fakebit and video game music. Same layout, same four tracks, every SLOOP sound and feature kept, plus:
+
+- **CHIP, a thirteenth engine** (`firmware/src/eng_chip.c`). Two pages, eight knobs:
+  - **TONE page:** **WAVE** (P12, P25, P50, P75 pulses, the 4-bit stepped **TRI**angle, **WAVE**: the 32-step, 4-bit wave channel with 16 tables, **NOIS**: 15-bit noise, **METL**: its short "metallic" loop) · **DUTY** (a duty macro stepped at 60 Hz: PLUK, PLK2, SWEL, BLIP, PWM, PWMS, ALT, ALT2, TRIL, WAH, THIN, FAT, BUZZ, STEP, RAND; on WAVE it picks the table) · **ENV** (ADSR, or the chip's own stepped volume envelope: CONST, D0–D15 decays, L1–L15 loops) · **SWP** (a pitch sweep from the note's start, down or up).
+  - **SEQ page:** **ARP** (a hardware arpeggio: OCT, MAJ, MIN, 5TH, MAJ7, MIN7, SUS4, DIM, OCT2, MAJ+, MIN+, UPDN, TRL1, TRL2, POW) · **SPD** (frames per arp step, 1 = 60 Hz) · **VIB** (a delayed, stepped vibrato) · **TONE** (a low-pass; 127 = the raw chip).
+- **31 CHIP sounds**, level-matched, in the PRESETS list by kind:
+  - *Game Boy:* GB LEAD, GB THIN LD, GB WAVBASS, GB SUB, GB BEEP, GB ARP, GB ARP MIN, GB BELL, GB PAD, GB VOX, GB KICK, GB SNARE, GB PLUCK
+  - *NES:* NES LEAD, NES TRI BS, NES PLUCK, NES BRASS, NES ARP, NES KICK, 1UP
+  - *C64:* SID PWM LD, SID BASS, SID CHORD, PWM PAD
+  - *Arcade and effects:* CHIP CHRD, LASER, COIN, JUMP, POWER UP, EXPLODE, NZ HAT
+- **4 chip drum kits** after SYN1–SYN4 on the drum track's KIT: **GAMEBOY**, **NES**, **SID** (C64) and **1BIT** (beeper). SLOOP's own kit numbers are unchanged, so SLOOP projects open with the same kits.
+- The web editor knows the CHIP engine and the new kits.
+
+**Compatibility.** Projects, presets and backups from SLOOP load as they are. A ChipSloop project opened on SLOOP plays a CHIP track with that track's default sound, and a ChipSloop drum kit as SYN4. The version reads `SLOOP 2.8.5 CHIP`.
+
+Build and test as for SLOOP ([BUILDING.md](BUILDING.md)). The [fm1-emu](https://github.com/joakimeriksson/fm1-emu) emulator runs ChipSloop builds unchanged, so you can try one before installing it.
+
+---
+
 SLOOP turns the FM-1 into a four-track groovebox you play live: **three synths and a drum machine** with 16 sounds on the white keys, twelve synthesis engines, 153 sounds, 37 drum kits, your own samples, a song mode you play with your hands, USB audio, MIDI in on the jack and MIDI clock — and now **physical models** (guitars, sitar, bells, hand drums), a **noise** engine, **six-operator FM with DX7 patches**, **parameter locks**, **micro timing**, **fills**, a **quick chain** of sections and the **sequencer to MIDI out**. House, techno, hip-hop, trap, drum & bass, amapiano, synthwave, lo-fi, ambient, chiptune — it does not pick a style for you. No factory patterns, nothing to load: everything you hear, you play.
 
 > **Status:** 2.8.5 (FM-1 units with the newer UC25HQ80 flash chip: saving and updating now work — they were taken for an unknown chip). 2.8.4 (fixes: no more distortion at the end of notes, 3.5 mm and USB; UNISON no longer stacks its voices in phase; PHYS strings in tune; NZ ARCADE, SAMPLE and GRAIN follow the top keys; a firm press on a layer button opens its pages; on REC READY a knob changes only its own value; the way back to the official firmware with V16). 2.8.3 (hold a note under others: on a POLY track a note you hold keeps sounding while you record over it and on playback, free take included, it goes on through the notes already there when you overdub, and SEQ → NOTES LEN runs on under later notes — a long bass under a melody; a MONO or LEGATO sound says *MONO: SET VOICE POLY*; no stuck note after a MIDI burst; drums: on a busy beat the kick no longer drops out; a quick button tap no longer flashes its layer page; a sample or slice played again starts with its ATK, no click; the second core: a bad read no longer crashes the FM-1, SLOOP goes on with one core). 2.8.1 (the per-step note sheet, held with OCT+, now shows as a strip along the bottom of the screen instead of a box over the sequencer, so the piano roll and the drum grid stay fully visible; and it reopens on the row you last used, for a quick MOVE). 2.8: a NOTES piano-roll editor for the synth tracks and the same per-step sheet on the drums, the playing section A–D shown on the main screen, resonance on every filter, the FX filter on the drums, drum TUNE on the noise sounds, a settable punch-in fade, steadier MIDI clock in, MIDI Bank Select; fixes: a reliable USB RESCUE, the browser installer finds the FM-1's loader by its handshake, the in-browser return-to-stock removed — use M-UPGRADE. 2.7: two processor cores, fifteen arp modes, KBD HOLD, drum TUNE and DECAY, favourite sounds, looping samples, QUANT off, MIDI 3, your own screen colours; after 2.6's 27 punch-in effects, INSERT and MIDI LEARN. Still a beta: install at your own risk, and please [report](../../issues) what you find. Your projects, presets, samples and settings are kept when you update, and you can go back at any time (see [Going back](#going-back)).

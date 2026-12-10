@@ -700,8 +700,10 @@ async function editorV5() {
   const kit = E.parse[C.DESC](await rq(E.req.desc(0, info.pe0)));
   const dk = (/DRUM_KIT_NAMES\[\] = \{([^}]*)\}/.exec(dc) || [])[1] || "";
   const gen = join(HERE, "../build/gen/felucca_drumkits.h");
-  const dsList = existsSync(gen) ? ((/#define DS_KIT_NAME_LIST (.*)/.exec(readFileSync(gen, "utf8")) || [])[1] || "") : null;
-  const fwKits = dsList == null ? null : dk.replace("DS_KIT_NAME_LIST", dsList).split(",").map((x) => x.trim().replace(/"/g, ""));
+  const genTxt = existsSync(gen) ? readFileSync(gen, "utf8") : null;
+  const dsList = genTxt == null ? null : ((/#define DS_KIT_NAME_LIST (.*)/.exec(genTxt) || [])[1] || "");
+  const dxList = genTxt == null ? null : ((/#define DS_XKIT_NAME_LIST (.*)/.exec(genTxt) || [])[1] || "");   /* ChipSloop's kits */
+  const fwKits = dsList == null ? null : dk.replace("DS_XKIT_NAME_LIST", dxList).replace("DS_KIT_NAME_LIST", dsList).split(",").map((x) => x.trim().replace(/"/g, ""));
   ok(kit.label === "KIT" && kit.names[5] === "808" && kit.names.length === kit.max + 1 && (!fwKits || fwKits.join() === kit.names.join()),
     `v5: the drum track's KIT (${kit.names.length} kits${fwKits ? ", == drums.c" : ""})`);
   /* TRACK ends with the solo mask */
@@ -1042,10 +1044,10 @@ async function editorDsyn() {
   let hdr = null;
   try { hdr = readFileSync(join(HERE, "../build/gen/felucca_drumkits.h"), "utf8"); } catch (e) { /* (not built) */ }
   if (hdr) {
-    const kits = [...hdr.matchAll(/\{"([^"]*)", "[^"]*", (0x[0-9A-Fa-f]+|\d+), \{([\s\S]*?)\}\},/g)];
+    const kits = [...hdr.matchAll(/\{"([^"]*)", "[^"]*", (0x[0-9A-Fa-f]+|\d+), \{([\s\S]*?)\}\},/g)].slice(0, 32);   /* SLOOP's 32 (ChipSloop's kits come after: not in the mock) */
     const bytes = kits.flatMap((k) => [Number(k[2]), ...[...k[3].matchAll(/\{([^{}]*)\},/g)].flatMap((r) => r[1].split(",").map((x) => +x & 255))]);
     ok(kits.length === 32 && js(kits.map((k) => k[1])) === js(E.DSYN_MOCK_NAMES) && js(Array.from(raw)) === js(bytes),
-      "dsyn: the mock's 32 kits == build/gen/felucca_drumkits.h");
+      "dsyn: the mock's 32 kits == SLOOP's 32 in build/gen/felucca_drumkits.h");
   }
   /* viewing never changes a value: decode / encode give every factory sound back */
   let same = true;
