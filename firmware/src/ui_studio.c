@@ -235,8 +235,8 @@ UI_SMALL static void studio_tracks_draw(void)
 {
     static uint32_t head, rows[NTRK], footer;
     static uint8_t bank_was;
-    uint32_t i, j, r, bank = TIX4(song.sel) >= 4u, force = ui.force || bank != bank_was;   /* (ChipSloop: 1..3 and the
-                                                         * drums, or the extra tracks 4..5 when one is selected) */
+    uint32_t i, j, r, bank = song.sel >= TRK_PAGE, force = ui.force || bank != bank_was;   /* (ChipSloop: tracks 1..4, or 5 and
+                                                         * the drums when one of those is selected) */
     int32_t sect = song.playing && live_sec >= 0 ? live_sec : (int32_t)song.g[G_SLOT] - 1;   /* (2.7.2) the section playing */
     te_header("tracks", TE_G3, &head, sect);
     bank_was = (uint8_t)bank;
@@ -777,8 +777,8 @@ static uint8_t rec_shown;
 /* the four tracks, compact, from y0: the one that records is framed in red */
 UI_SMALL static void rec_rows(uint32_t rt, uint32_t take, uint32_t y0, uint32_t *cache)
 {
-    uint32_t sig = rt * 3u + rec_wait + take * 5u + drum_kit() * 977u + y0, i, j, r, bank = TIX4(rt) >= 4u;
-    for (r = 0; r < 4u; r++) {                         /* (ChipSloop: 1..3 and the drums, or the extra tracks 4..5) */
+    uint32_t sig = rt * 3u + rec_wait + take * 5u + drum_kit() * 977u + y0, i, j, r, bank = rt >= TRK_PAGE;
+    for (r = 0; r < 4u; r++) {                         /* (ChipSloop: tracks 1..4, or 5 and the drums) */
         char b[16];
         if ((i = BANKTRK(bank, r)) >= NTRK)
             continue;

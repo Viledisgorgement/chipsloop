@@ -568,8 +568,8 @@ UI_SMALL static void trk_short_name(uint32_t c, char *b)      /* the track's sou
 UI_SMALL static void draw_tracks(void)
 {
     static uint8_t ts_bank;
-    uint32_t c, col, bank = TIX4(song.sel) >= 4u, force = ui.force || bank != ts_bank;   /* (ChipSloop: four columns,
-                                                         * 1..3 and the drums, or the extra tracks 4..5 when one is selected) */
+    uint32_t c, col, bank = song.sel >= TRK_PAGE, force = ui.force || bank != ts_bank;   /* (ChipSloop: four columns,
+                                                         * 1..4, or 5 and the drums when one of those is selected) */
     ts_bank = (uint8_t)bank;
     if (force) {
         lcd_fill(0, Y_GRAPH, 240, H_GRAPH, C_BLACK);

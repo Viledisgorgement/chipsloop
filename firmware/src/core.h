@@ -17,8 +17,11 @@
 #define TRK4(i) ((uint32_t)(i) < NPART_STD ? (uint32_t)(i) : TRK_DRUM)
 #define TIX4(k) ((uint32_t)(k) < NPART_STD ? (uint32_t)(k) : (uint32_t)(k) == TRK_DRUM ? NPART_STD : 0xFFu)
 #define MASK4(m) (((uint32_t)(m) & ((1u << NPART_STD) - 1u)) | (((uint32_t)(m) >> TRK_DRUM) & 1u) << NPART_STD)
-/* the track in row / column r of a four-track view: bank 0 1..3 and the drums, bank 1 the extra tracks (0xFF: none) */
-#define BANKTRK(b, r) ((b) ? ((uint32_t)(r) < NPART - NPART_STD ? NPART_STD + (uint32_t)(r) : 0xFFu) : TRK4(r))
+/* the track in row / column r of a four-track view (TRACKS, REC): page 0 tracks 1..4, page 1 the rest, the drums last
+ * (0xFF: an empty place) */
+#define TRK_PAGE 4u
+#define BANKTRK(b, r) ((b) ? ((uint32_t)(r) < NTRK - TRK_PAGE ? TRK_PAGE + (uint32_t)(r) : 0xFFu) \
+                           : ((uint32_t)(r) < TRK_PAGE ? (uint32_t)(r) : 0xFFu))
 #define SEL4() (TIX4(song.sel) < 4u ? TIX4(song.sel) : 0u)
 #define TCOL(k) ((uint32_t)(k) == TRK_DRUM ? 3u : (uint32_t)(k) % 3u)   /* a track's colour (TE_COL): the drums' theirs */
 enum { V_POLY, V_MONO, V_LEGATO, V_UNISON };   /* P_VOICE */
