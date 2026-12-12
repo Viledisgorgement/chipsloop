@@ -67,7 +67,7 @@ EXTRA_PRESETS = [
     ("BASS", "DEEP BASS", [0, -12, 0, 0, 90, 0, 40, 0], (0, 127, 127, 30), 1, (0, 0, 0, 0), ()),
     # ChipSloop: the SNES (SNES = E5: 32 kHz, the gaussian's dull top; the echo on the delay send)
     # bright and bouncy, in the spirit of the cheerful platformers
-    ("FLUTE", "POP FLUTE", [0, 0, 20, 0, 118, 1, 0, 0], (0, 70, 100, 30), 1, (0, 0, 30, 20), ("P_LD_PIT", 1, "P_LRATE", 92, "P_LFADE", 30)),
+    ("FLUTE", "POP FLUTE", [0, 0, 20, 0, 118, 1, 0, 0], (0, 70, 100, 30), 0, (0, 0, 30, 20), ("P_LD_PIT", 1, "P_LRATE", 92, "P_LFADE", 30)),
     ("STRGS", "POP PIZZ", [0, 0, 20, 0, 120, 1, 0, 0], (0, 80, 40, 30), 0, (0, 0, 24, 18), ()),
     ("HORNS", "POP BRASS", [0, 0, 20, 0, 120, 1, 10, 0], (0, 100, 110, 22), 0, (0, 0, 22, 18), ()),
     ("VIBES", "POP BELLS", [0, 12, 20, 0, 127, 1, 0, 0], (0, 96, 30, 60), 0, (0, 0, 30, 24), ()),

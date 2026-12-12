@@ -157,8 +157,8 @@ static const preset_t ANALOG_PRESETS[] = {
     {"SAW BASS", {0, 6, 64, 0, 52, 30, 40, 64}, {0, 60, 60, 20}, 30, 1, FX(8, 0, 0, 4), XP(P_TRANS + 1, -24)},
     {"SINE PAD", {3, 10, 64, 4, 90, 0, 0, 32}, {80, 90, 118, 90}, 0, 0, FX(0, 60, 20, 65)},
     /* ChipSloop: shmup (trance leads, rock synth bass) and ambient / jungle pads */
-    {"SHMUP LEAD", {0, 16, 64, 0, 100, 18, 14, 64}, {2, 70, 115, 40}, 12, 1, FX(0, 20, 34, 34),
-     XP(P_VOICE + 1, 3, P_DETUNE + 1, 70, P_GLIDE + 1, 20)},
+    {"SHMUP LEAD", {0, 16, 64, 0, 100, 18, 14, 64}, {2, 70, 115, 40}, 12, 0, FX(0, 20, 34, 34),
+     XP(P_GLIDE + 1, 20)},
     {"SHMUP BASS", {0, 8, 64, 0, 60, 40, 50, 64}, {0, 60, 80, 20}, 36, 1, FX(20, 0, 0, 4), XP(P_TRANS + 1, -24)},
     {"REESE PAD", {0, 30, 64, 0, 50, 20, 20, 32}, {60, 90, 118, 85}, 0, 0, FX(0, 40, 20, 60),
      XP(P_LRATE + 1, 20, P_LD_FLT + 1, 14)},
