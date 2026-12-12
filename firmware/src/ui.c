@@ -787,6 +787,12 @@ static const struct { uint8_t kind, e; const char *name; } BANK[] = {
     {BK_LEAD, 0, "SHMUP LEAD"}, {BK_BASS, 0, "SHMUP BASS"}, {BK_PLUCK, 6, "SHMUP ARP"}, {BK_PLUCK, 1, "SHMUP BELL"},
     {BK_PAD, 4, "SHMUP STR"}, {BK_STAB, 4, "SHMUP ORCH"}, {BK_PAD, 6, "JUNGLE PAD"}, {BK_PAD, 6, "DUB PAD"},
     {BK_PAD, 0, "REESE PAD"}, {BK_PAD, 0, "SINE HAZE"}, {BK_PAD, 2, "AMBI DRIFT"}, {BK_PAD, 5, "SPACE VOX"},
+    /* ChipSloop: more shmup, the PC-98 (DIGITAL OPM; CHIP SSG), Konami's X68000 sports sound */
+    {BK_FX, 1, "SHMUP HIT"}, {BK_STAB, 1, "SHMUP TRPT"}, {BK_LEAD, 0, "SHMUP GTR"}, {BK_PAD, 6, "SHMUP PAD"},
+    {BK_LEAD, 5, "SHMUP VOX"}, {BK_STAB, 1, "PC98 BRASS"}, {BK_LEAD, 1, "PC98 LEAD"}, {BK_BASS, 1, "PC98 BASS"},
+    {BK_PLUCK, 1, "PC98 SYNTH"}, {BK_LEAD, ENGI_CHIP, "SSG LEAD"}, {BK_BASS, ENGI_CHIP, "SSG BUZZ"},
+    {BK_PLUCK, ENGI_CHIP, "SSG ARP"}, {BK_BASS, 1, "OPM SLAP"}, {BK_ORGAN, 1, "OPM ORGAN"}, {BK_STAB, 1, "OPM TRUMPT"},
+    {BK_LEAD, 1, "OPM GUITAR"}, {BK_PLUCK, 1, "OPM BELLS"},
 #if FELUCCA_SLICE
     {BK_FX, ENGI_SLICE, "BREAK 16"}, {BK_FX, ENGI_SLICE, "CHOP 8"}, {BK_FX, ENGI_SLICE, "REVERSE"},
     {BK_FX, ENGI_SLICE, "USR SLICE"},

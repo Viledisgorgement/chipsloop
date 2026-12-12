@@ -424,6 +424,16 @@ XKITS = [
         CHH=S(None, 220, src="metal", nlev=104, ndec=50, filt=("bp", 7000, .4), hpf=5000),
         OHH=S(None, 220, src="metal", nlev=100, nhold=16, ndec=320, filt=("bp", 6800, .4), hpf=4800),
         CRASH=dict(filt=("hp", 3800, .2), ndec=1400))),
+    ("PC-98", "OPNA RHYTHM", 0x16, kit(KFM,                         # the YM2608's rhythm ROM: short, crunchy, dry
+        KICK=S("sine", 62, 24, 20, 4, 150, 124, click=50, drive=50),
+        KICK2=S("fm", 52, 30, 30, 8, 260, 124, drive=60),
+        SNARE=S("tri", 210, 10, 12, 0, 60, 84, src="white", nlev=116, nhold=4, ndec=150, filt=("hp", 1400, .2), drive=30),
+        SNARE2=S(None, src="chip", nlev=112, nhold=4, ndec=100, chip=4000),     # the SSG's noise snare
+        CHH=S(None, src="white", nlev=104, ndec=28, filt=("hp", 8500, .3)),
+        OHH=S(None, src="white", nlev=100, nhold=8, ndec=200, filt=("hp", 8000, .3)),
+        CRASH=S(None, src="cym", nlev=100, nhold=6, ndec=900, filt=("hp", 5000, .2)),   # TOP CYM
+        TOMLO=S("sine", 120, 20, 60, 4, 200, 118, click=20), TOMHI=S("sine", 180, 20, 60, 4, 170, 116, click=20),
+        RIM=S("tri", 1800, 2, 4, 0, 20, 100, click=40))),
 ]
 
 

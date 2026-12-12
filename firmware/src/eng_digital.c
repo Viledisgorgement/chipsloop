@@ -164,6 +164,19 @@ static const preset_t DIGITAL_PRESETS[] = {
     {"OPM EPIANO", {4, 13, 1, 1, 40, 40, 0, 2}, {0, 84, 40, 55}, 0, 0, FX(0, 30, 16, 28)},
     /* ChipSloop: shmup (the late arcade's clean 16-bit sample boards) */
     {"SHMUP BELL", {4, 5, 1, 6, 64, 70, 0, 0}, {0, 92, 0, 70}, 0, 0, FX(0, 10, 32, 40)},
+    {"SHMUP HIT", {0, 13, 9, 1, 100, 40, 12, 0}, {0, 78, 0, 50}, 0, 0, FX(20, 0, 20, 40)},
+    {"SHMUP TRPT", {3, 1, 1, 1, 80, 50, 10, 0}, {6, 80, 110, 30}, 0, 0, FX(0, 10, 20, 40), XP(P_LD_PIT + 1, 1, P_LRATE + 1, 88)},
+    /* ChipSloop: the PC-98 (its YM2203 / YM2608 through a floating DAC, as OPM) */
+    {"PC98 BRASS", {3, 1, 1, 1, 75, 55, 12, 2}, {12, 80, 105, 30}, 0, 0, FX(0, 10, 16, 24)},
+    {"PC98 LEAD", {2, 1, 1, 1, 60, 70, 14, 2}, {2, 70, 110, 30}, 0, 0, FX(0, 10, 28, 24), XP(P_LD_PIT + 1, 1, P_LRATE + 1, 88)},
+    {"PC98 BASS", {1, 1, 1, 1, 60, 50, 12, 2}, {0, 60, 90, 20}, 0, 1, FX(0, 0, 0, 4), XP(P_TRANS + 1, -24)},
+    {"PC98 SYNTH", {4, 2, 1, 2, 70, 30, 8, 2}, {0, 70, 40, 40}, 0, 0, FX(0, 20, 26, 30)},
+    /* ChipSloop: Konami's X68000 sports sound (Namachuukei 68): OPM slap, stadium organ, cheer trumpet */
+    {"OPM SLAP", {0, 1, 3, 1, 70, 28, 10, 2}, {0, 64, 60, 20}, 0, 1, FX(0, 0, 0, 6), XP(P_TRANS + 1, -12)},
+    {"OPM ORGAN", {7, 2, 3, 4, 0, 60, 12, 2}, {0, 60, 120, 20}, 0, 0, FX(0, 30, 10, 30)},
+    {"OPM TRUMPT", {3, 1, 1, 1, 85, 40, 10, 2}, {4, 80, 110, 25}, 0, 0, FX(0, 0, 14, 22), XP(P_LD_PIT + 1, 1, P_LRATE + 1, 90)},
+    {"OPM GUITAR", {0, 1, 1, 2, 90, 50, 16, 2}, {0, 80, 100, 35}, 0, 0, FX(40, 10, 20, 24)},
+    {"OPM BELLS", {4, 4, 1, 7, 50, 70, 0, 2}, {0, 95, 0, 75}, 0, 0, FX(0, 10, 26, 36)},
 };
 
 /* (after Clipper 1.2) UNISON (voice.c unison_spread): the four operators moved together by r (Q32) of a turn of

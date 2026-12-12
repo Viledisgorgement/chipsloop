@@ -7,11 +7,13 @@
 # SLOOP 2.4: FM6 (fm6_op_run, fm6_op_fb: the per-sample operator loops; fm6_render: the voice's output loop)
 # are in FUNCS without a budget yet: the engine was ported on a host without the pi32v2 toolchain; the
 # next ./build.sh + BUDGET_UPDATE=1 adds their lines (until then they print "no budget", not a failure).
+# ChipSloop 1.7: chip_render 121 -> 173: the PSG / SSG cases in its switch (one runs a sample; the divider
+# and the volume steps are per block)
 analog_render 638
 digital_render 333
 phase_render 79
 lofi_render 128
-chip_render 121
+chip_render 173
 sample_render 126
 formant_render 314
 trio_render 341

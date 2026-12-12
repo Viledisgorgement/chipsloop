@@ -164,6 +164,7 @@ static const preset_t ANALOG_PRESETS[] = {
      XP(P_LRATE + 1, 20, P_LD_FLT + 1, 14)},
     {"SINE HAZE", {3, 8, 64, 14, 70, 0, 0, 32}, {90, 100, 120, 110}, 0, 0, FX(0, 60, 40, 85),
      XP(P_LRATE + 1, 14, P_LD_PIT + 1, 1)},
+    {"SHMUP GTR", {0, 6, 64, 0, 70, 30, 90, 64}, {0, 80, 90, 30}, 20, 0, FX(60, 0, 20, 20)},
 };
 
 /* (after Clipper 1.2) UNISON (voice.c unison_spread): both oscillators moved by r (Q32) of a turn of the note,

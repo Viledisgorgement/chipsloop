@@ -223,6 +223,7 @@ static const preset_t FORMANT_PRESETS[] = {
     {"ROBOT", {40, 40, 0, 0, 127, 0, 110, 0}, {0, 60, 110, 20}, 0, 1, FX(10, 0, 20, 15), XP(P_GLIDE + 1, 20)},
     {"VOX PAD", {20, 100, 110, 0, 50, 30, 60, 10}, {80, 90, 118, 90}, 0, 0, FX(0, 60, 15, 70)},
     {"SPACE VOX", {20, 90, 100, 0, 40, 40, 64, 20}, {80, 100, 120, 100}, 0, 0, FX(0, 50, 30, 80)},   /* ChipSloop: ambient */
+    {"SHMUP VOX", {0, 64, 40, 0, 90, 20, 70, 10}, {20, 90, 115, 60}, 0, 0, FX(0, 30, 30, 60), XP(P_LD_PIT + 1, 1, P_LRATE + 1, 86)},
 };
 
 static const engine_t ENG_FORMANT = {

@@ -17,15 +17,27 @@
  * PSG    (WAVE PSG / PSGN / PSGP) the Sega SN76489: a square on a 10-bit divider of 3.58 MHz / 32 (high notes
  *        off-key, nothing below ~109 Hz), its volume in 2 dB steps; PSGN: the 16-bit white noise; PSGP: the
  *        periodic noise at the key's pitch (the Genesis's buzzy PSG bass)
+ * SSG    (WAVE SSG / SBUZ / TBUZ) the PC-98's YM2203 SSG (an AY-3-8910): a square on its 12-bit divider, its
+ *        volume in 3 dB steps; SBUZ / TBUZ: its envelope run at the key's pitch, saw or triangle, 32 log steps
+ *        (the buzzy SSG bass)
  *
  * The voice state: ph[0] the oscillator, ph[1] the noise clock, s[0] the noise register, s[1] the frame
  * clock (Q16), s[2] frames since the note-on, s[3] the sweep (1/64 semitone), s[4] the low-pass, s[5] the
  * stepped envelope (volume bits 0..3, divider bits 4..7), s[6] its 240 Hz clock (Q16), s[7] the held sample. */
-static const char *const N_CWAVE[] = {"P12", "P25", "P50", "P75", "TRI", "WAVE", "NOIS", "METL", "PSG", "PSGN", "PSGP"};
-enum { CW_P12, CW_P25, CW_P50, CW_P75, CW_TRI, CW_WAVE, CW_NOIS, CW_METL, CW_PSG, CW_PSGN, CW_PSGP };
+static const char *const N_CWAVE[] = {"P12", "P25", "P50", "P75", "TRI", "WAVE", "NOIS", "METL", "PSG", "PSGN", "PSGP",
+                                     "SSG", "SBUZ", "TBUZ"};
+enum { CW_P12, CW_P25, CW_P50, CW_P75, CW_TRI, CW_WAVE, CW_NOIS, CW_METL, CW_PSG, CW_PSGN, CW_PSGP, CW_SSG, CW_SBUZ,
+       CW_TBUZ };
 /* the SN76489's 16 levels, 2 dB apart (Q15; 15 = off) */
 static const uint16_t PSG_VOL[16] = {32767, 26028, 20675, 16422, 13045, 10362, 8231, 6538, 5193, 4125, 3277, 2603,
                                      2067, 1642, 1304, 0};
+/* the SSG's: 3 dB apart */
+static const uint16_t SSG_VOL[16] = {32767, 23197, 16422, 11626, 8231, 5827, 4125, 2920, 2067, 1464, 1036, 734, 519,
+                                     368, 260, 0};
+/* its envelope: 32 steps 1.5 dB apart, low to high, the mean taken off */
+static const int16_t SSG_ENV[32] = {-6275, -6246, -6211, -6170, -6121, -6063, -5993, -5911, -5813, -5697, -5559, -5394,
+                                    -5199, -4967, -4691, -4363, -3973, -3510, -2960, -2305, -1528, -604, 495, 1800,
+                                    3352, 5196, 7387, 9992, 13088, 16767, 21140, 26337};
 static const char *const N_CDUTY[] = {"FIX", "PLUK", "PLK2", "SWEL", "BLIP", "PWM", "PWMS", "ALT",
                                       "ALT2", "TRIL", "WAH", "THIN", "FAT", "BUZZ", "STEP", "RAND", 0};
 static const char *const N_CENV[] = {"ADSR", "CONST", "D0", "D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9",
@@ -130,7 +142,7 @@ static int32_t chip_amp(track_t *t, voice_t *v, int32_t adsr)
 static void chip_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p = t->p;
-    uint32_t wave = (uint32_t)p[P_E0] > CW_PSGP ? CW_P50 : (uint32_t)p[P_E0], dm = (uint32_t)p[P_E1] & 15u, i, frame = (uint32_t)v->s[2];
+    uint32_t wave = (uint32_t)p[P_E0] > CW_TBUZ ? CW_P50 : (uint32_t)p[P_E0], dm = (uint32_t)p[P_E1] & 15u, i, frame = (uint32_t)v->s[2];
     uint32_t ph0 = v->ph[0], ph1 = v->ph[1], lfsr = (uint32_t)v->s[0], inc, ninc, duty, d8;
     vmod_t m0;
     int32_t pitch, lp = v->s[4], held = v->s[7], lpk = 3000 + (p[P_E7] << 8) + (m->cutoff > 0 ? m->cutoff : 0);
@@ -168,11 +180,14 @@ static void chip_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
                                    : pitch_inc((uint32_t)clamp(pitch + 48 * 16, 0, 2047));
     if (lpk > 32767)
         lpk = 32767;
-    if (wave >= CW_PSG) {                             /* the SN76489: the pitch on its 10-bit divider */
-        const uint32_t K16 = (uint32_t)(3579545.0 / 32.0 / FS * 268435456.0);   /* the clock / FS, Q28: */
+    if (wave >= CW_PSG && wave <= CW_SSG) {           /* the SN76489 / the SSG: the pitch on the chip's divider */
+        const uint32_t K16 = wave == CW_SSG ? (uint32_t)(62400.0 / FS * 268435456.0)    /* the clock / FS, Q28 */
+                                            : (uint32_t)(3579545.0 / 32.0 / FS * 268435456.0);
+        const uint16_t *vt = wave == CW_SSG ? SSG_VOL : PSG_VOL;
+        uint32_t top = wave == CW_SSG ? 4095u : 1023u;
         uint32_t tg = wave != CW_PSGP ? inc : inc > 0x0FFFFFFFu ? 0xFFFFFFF0u : inc << 4;   /* periodic: 16 shifts */
         uint32_t nd = (K16 + (tg >> 5)) / ((tg >> 4) | 1u), a, k;              /* (32-bit divides) a period */
-        nd = nd < 1u ? 1u : nd > 1023u ? 1023u : nd;
+        nd = nd < 1u ? 1u : nd > top ? top : nd;
         tg = (K16 / nd) << 4;
         if (wave == CW_PSGP)
             ninc = tg;
@@ -181,10 +196,10 @@ static void chip_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
             ninc = tg << 1;
         }
         a = (uint32_t)clamp(m->amp1, 0, 32767);       /* the volume in 2 dB steps, once a block */
-        for (k = 0; k < 15u && PSG_VOL[k] > a + (a >> 3); k++)
+        for (k = 0; k < 15u && vt[k] > a + (a >> 3); k++)
             ;
         m0 = *m;
-        m0.amp0 = m0.amp1 = PSG_VOL[k];
+        m0.amp0 = m0.amp1 = vt[k];
         m = &m0;
     }
     for (i = 0; i < n; i++) {
@@ -216,8 +231,17 @@ static void chip_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
             break;
         }
         case CW_PSG:
+        case CW_SSG:
             s = (int32_t)ph0 < 0 ? -15 * Q4 : 15 * Q4;
             break;
+        case CW_SBUZ:                                 /* the envelope's shape 8 (falling) and 10 (down, up) */
+            s = SSG_ENV[31u - (ph0 >> 27)];
+            break;
+        case CW_TBUZ: {
+            uint32_t k = ph0 >> 26;
+            s = SSG_ENV[k < 32u ? 31u - k : k - 32u];
+            break;
+        }
         case CW_NOIS:
         case CW_METL: {
             uint32_t o = ph1;
@@ -248,9 +272,12 @@ static void chip_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const 
 /* UNISON (voice.c unison_spread): the oscillator from its own place, the noise register too */
 static void chip_spread(track_t *t, voice_t *v, uint32_t r)
 {
-    (void)t;
+    uint32_t k = r >> 28, x = (uint32_t)v->s[0] & 0xFFFFu;
     v->ph[0] += r;
-    v->s[0] = (int32_t)(((uint32_t)v->s[0] ^ (r >> 17)) & 0x7FFFu);
+    if (t->p[P_E0] == CW_PSGP)                        /* the periodic pattern turned, not scrambled */
+        v->s[0] = (int32_t)(((x >> k) | (x << (16u - k))) & 0xFFFFu);
+    else
+        v->s[0] = (int32_t)(((uint32_t)v->s[0] ^ (r >> 17)) & 0x7FFFu);
     if (!v->s[0])
         v->s[0] = 1;
 }
@@ -297,12 +324,16 @@ static const preset_t CHIP_PRESETS[] = {
     {"PSG BASS", {CW_PSGP, 0, 0, 0, 0, 1, 0, 110}, {0, 50, 120, 15}, 0, 1, FX(0, 0, 0, 0), XP(P_TRANS + 1, -12)},
     {"PSG ARP", {CW_PSG, 0, 0, 0, 2, 1, 0, 120}, {0, 60, 100, 30}, 0, 0, FX(0, 0, 25, 15)},
     {"PSG HAT", {CW_PSGN, 0, 3, 0, 0, 1, 0, 127}, {0, 30, 0, 10}, 0, 0, FX(0, 0, 0, 5)},
+    /* the PC-98's YM2203 SSG */
+    {"SSG LEAD", {CW_SSG, 0, 0, 0, 0, 1, 45, 127}, {0, 60, 105, 25}, 0, 0, FX(0, 0, 25, 20)},
+    {"SSG BUZZ", {CW_SBUZ, 0, 0, 0, 0, 1, 0, 100}, {0, 60, 110, 15}, 0, 1, FX(0, 0, 0, 0), XP(P_TRANS + 1, -12)},
+    {"SSG ARP", {CW_SSG, 0, 0, 0, 5, 1, 0, 120}, {0, 60, 100, 30}, 0, 0, FX(0, 0, 25, 15)},
 };
 
 static const engine_t ENG_CHIP = {
     "CHIP", {"TONE", "SEQ"},
     {
-        {"WAVE", F_ENUM, 0, 10, 2, N_CWAVE, 0},
+        {"WAVE", F_ENUM, 0, 13, 2, N_CWAVE, 0},
         {"DUTY", F_INT, 0, 15, 0, N_CDUTY, 0},         /* WAVE: the table (chip_desc) */
         {"ENV", F_ENUM, 0, 32, 0, N_CENV, 0},
         {"SWP", F_INT, -63, 63, 0, 0, 0},

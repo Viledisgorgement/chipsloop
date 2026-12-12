@@ -682,5 +682,23 @@
   "CLAVE": 1.75,
   "KICK2": 1.75,
   "SNARE2": 5.75
+ },
+ "PC-98": {
+  "KICK": 4.25,
+  "SNARE": 1.75,
+  "CLAP": 12.5,
+  "CHH": 5.5,
+  "OHH": 0.0,
+  "TOMLO": 1.5,
+  "TOMHI": 1.25,
+  "CRASH": 3.0,
+  "RIDE": -8.75,
+  "SHAKER": 4.5,
+  "CONGA": 0.5,
+  "RIM": 3.25,
+  "COWBELL": -0.5,
+  "CLAVE": 3.5,
+  "KICK2": 1.75,
+  "SNARE2": 3.75
  }
 }

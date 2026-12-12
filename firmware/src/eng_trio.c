@@ -380,6 +380,7 @@ static const preset_t TRIO_PRESETS[] = {
     {"JUNGLE PAD", {0, 0, 12, 18, 0, 60, 15, 64}, {70, 90, 118, 90}, 0, 0, FX(0, 60, 30, 70),
      XP(P_LRATE + 1, 24, P_LD_FLT + 1, 12)},
     {"DUB PAD", {3, 3, 10, 12, 0, 62, 30, 64}, {40, 90, 110, 80}, 10, 0, FX(0, 30, 60, 60)},
+    {"SHMUP PAD", {4, 12, 7, 14, 0, 70, 10, 64}, {80, 100, 120, 100}, 0, 0, FX(0, 70, 40, 80)},
 };
 
 /* (after Clipper 1.2) UNISON (voice.c unison_spread): the three oscillators moved by r (Q32) of a turn of the
