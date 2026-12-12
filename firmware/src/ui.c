@@ -773,6 +773,8 @@ static const struct { uint8_t kind, e; const char *name; } BANK[] = {
     {BK_FX, ENGI_CHIP, "NES KICK"}, {BK_FX, ENGI_CHIP, "1UP"}, {BK_LEAD, ENGI_CHIP, "SID PWM LD"},
     {BK_BASS, ENGI_CHIP, "SID BASS"}, {BK_STAB, ENGI_CHIP, "SID CHORD"}, {BK_FX, ENGI_CHIP, "JUMP"},
     {BK_FX, ENGI_CHIP, "POWER UP"}, {BK_FX, ENGI_CHIP, "EXPLODE"},
+    {BK_LEAD, ENGI_CHIP, "PSG LEAD"}, {BK_BASS, ENGI_CHIP, "PSG BASS"}, {BK_PLUCK, ENGI_CHIP, "PSG ARP"},
+    {BK_FX, ENGI_CHIP, "PSG HAT"},
     /* ChipSloop: the Genesis (DIGITAL, CHIP = OPN) and the SNES (SAMPLE, SNES on) */
     {BK_BASS, 1, "GEN SLAP"}, {BK_BASS, 1, "GEN BASS"}, {BK_STAB, 1, "GEN BRASS"}, {BK_LEAD, 1, "GEN LEAD"},
     {BK_KEYS, 1, "GEN EPIANO"}, {BK_PLUCK, 1, "GEN BELL"}, {BK_ORGAN, 1, "GEN ORGAN"},
@@ -781,7 +783,7 @@ static const struct { uint8_t kind, e; const char *name; } BANK[] = {
     {BK_STAB, 4, "JUNGLE HRN"},
     /* ChipSloop: the X68000 (DIGITAL, CHIP = OPM; SAMPLE, CHIP = X68K), shmup, ambient / jungle pads */
     {BK_STAB, 1, "OPM BRASS"}, {BK_BASS, 1, "OPM BASS"}, {BK_LEAD, 1, "OPM LEAD"}, {BK_PAD, 1, "OPM STRING"},
-    {BK_KEYS, 1, "OPM EPIANO"}, {BK_KEYS, 4, "X68 PIANO"}, {BK_STAB, 4, "X68 ORCH"}, {BK_STAB, 4, "X68 HORNS"},
+    {BK_KEYS, 1, "OPM EPIANO"}, {BK_KEYS, 4, "X68 PIANO"}, {BK_STAB, 4, "X68 ORCH"},
     {BK_LEAD, 0, "SHMUP LEAD"}, {BK_BASS, 0, "SHMUP BASS"}, {BK_PLUCK, 6, "SHMUP ARP"}, {BK_PLUCK, 1, "SHMUP BELL"},
     {BK_PAD, 4, "SHMUP STR"}, {BK_STAB, 4, "SHMUP ORCH"}, {BK_PAD, 6, "JUNGLE PAD"}, {BK_PAD, 6, "DUB PAD"},
     {BK_PAD, 0, "REESE PAD"}, {BK_PAD, 0, "SINE HAZE"}, {BK_PAD, 2, "AMBI DRIFT"}, {BK_PAD, 5, "SPACE VOX"},

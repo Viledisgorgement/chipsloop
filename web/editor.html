@@ -3112,7 +3112,7 @@ function makeMockDevice(opt = {}) {
         P("BITCRUSH", [0, 40, 90, 40, 64, 0, 0, 100], [0, 70, 110, 40], 0),
         P("RADIO", [2, 20, 70, 90, 64, 0, 60, 48], [10, 70, 120, 50], 0)] },
     /* ChipSloop: the CHIP engine (firmware/src/eng_chip.c) */
-    { name: "CHIP", titles: ["TONE", "SEQ"], edit: [E("WAVE", ["P12", "P25", "P50", "P75", "TRI", "WAVE", "NOIS", "METL"], 2),
+    { name: "CHIP", titles: ["TONE", "SEQ"], edit: [E("WAVE", ["P12", "P25", "P50", "P75", "TRI", "WAVE", "NOIS", "METL", "PSG", "PSGN", "PSGP"], 2),
         E("DUTY", ["FIX", "PLUK", "PLK2", "SWEL", "BLIP", "PWM", "PWMS", "ALT", "ALT2", "TRIL", "WAH", "THIN", "FAT", "BUZZ", "STEP", "RAND"], 0),
         E("ENV", ["ADSR", "CONST", ...Array.from({ length: 16 }, (_, k) => "D" + k), ...Array.from({ length: 15 }, (_, k) => "L" + (k + 1))], 0),
         D("SWP", F.INT, -63, 63, 0),
