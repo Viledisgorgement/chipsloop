@@ -2,6 +2,7 @@
  * Copyright (C) 2026 Leo Kuroshita (@kurogedelic), Hügelton Instruments */
 /* SAMPLE: IMA ADPCM sample sets. */
 static const char *const N_ONOFF_E[] = {"OFF", "ON"};
+static const char *const N_SMPCHIP[] = {"OFF", "SNES", "X68K"};   /* ChipSloop: EDIT 6 */
 /* IMA ADPCM sample sets (tools/gen_samples.py), native rates, zones across
  * the keyboard, loops with the ADPCM state stored at the loop start.
  * SET is P_E0 (EDIT 1, KNOB 1). */
@@ -182,9 +183,9 @@ static void sample_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
                                                          * set, one zone: its pitch went flat 3 octaves over its root) */
     int32_t bits = p[P_E2], lp = 4000 + ((clamp((p[P_E4] << 8) + m->cutoff, 0, 127 << 8) * 28767) >> 15);
     int32_t drv = p[P_E6], sh = bits / 10;
-    uint32_t snes = p[P_E5] != 0, sp = v->ph[2];      /* ChipSloop SNES: 32 kHz held (ph[2]: its phase, the held sample) */
+    uint32_t snes = (uint32_t)p[P_E5], sp = v->ph[2];  /* ChipSloop SNES: 32 kHz held (ph[2]: its phase, the held sample) */
     vmod_t m0;
-    if (snes && lp > 22282)
+    if (snes == 1u && lp > 22282)
         lp = 22282;                                   /* (and the gaussian's dull top: ~8 kHz at most) */
     if (stepq > (lim > SMP_STEP_MAX ? lim : SMP_STEP_MAX))
         stepq = lim > SMP_STEP_MAX ? lim : SMP_STEP_MAX;
@@ -226,7 +227,25 @@ static void sample_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, cons
             s = (s >> sh) << sh;
         if (drv)
             s = softclip(s + (((s >> 2) * (drv * 150)) >> 11));   /* = s * drv * 600 / 32768, no overflow */
-        if (snes) {                                   /* a new sample 32000 times a second, as the S-DSP's */
+        if (snes == 2u) {                             /* X68K: the MSM6258, 4-bit OKI ADPCM at 15.6 kHz. ph[2]: */
+            uint32_t ph = (sp & 0x3FFFu) + 5805u;     /* the phase (Q14, 15625 / 44100), the step (6 bits), the */
+            int32_t pr = (int32_t)sp >> 20;           /* decoded 12-bit sample */
+            if (ph >= 16384u) {
+                int32_t ix = (int32_t)(sp >> 14) & 63, st = IMA_STEP[ix + 8], d = (clamp(s, -32768, 32767) >> 4) - pr;
+                uint32_t c = d < 0 ? 8u : 0u;
+                int32_t a = d < 0 ? -d : d;
+                d = st >> 3;                              /* (the OKI's encoder: no divide) */
+                if (a >= st) { c |= 4u; a -= st; d += st; }
+                if (a >= st >> 1) { c |= 2u; a -= st >> 1; d += st >> 1; }
+                if (a >= st >> 2) { c |= 1u; d += st >> 2; }
+                pr = clamp(pr + ((c & 8u) ? -d : d), -2048, 2047);
+                ix = clamp(ix + IMA_IDX[c & 7u], 0, 48);
+                ph -= 16384u;
+                sp = ph | (uint32_t)ix << 14 | (uint32_t)pr << 20;
+            } else
+                sp = ph | (sp & ~0x3FFFu);
+            s = pr << 4;
+        } else if (snes) {                            /* a new sample 32000 times a second, as the S-DSP's */
             uint32_t ph = (sp & 0xFFFFu) + 47554u;    /* 32000 / 44100, Q16 */
             if (ph >= 65536u)
                 sp = (ph - 65536u) | ((uint32_t)(uint16_t)(int16_t)clamp(s, -32768, 32767) << 16);
@@ -272,7 +291,7 @@ static const engine_t ENG_SAMPLE = {
         {"BITS", F_INT, 0, 127, 0, 0, 0},
         {"LOOP", F_ENUM, 0, 1, 1, N_ONOFF_E, 0},
         {"CUT", F_INT, 0, 127, 127, 0, 0},
-        {"SNES", F_ENUM, 0, 1, 0, N_ONOFF_E, 0},      /* ChipSloop: the SNES's 32 kHz sound */
+        {"CHIP", F_ENUM, 0, 2, 0, N_SMPCHIP, 0},      /* ChipSloop: the SNES's 32 kHz sound, the X68000's ADPCM */
         {"DRV", F_PCT, 0, 127, 0, 0, 0},
         {"-", F_INT, 0, 0, 0, 0, 0},
     },

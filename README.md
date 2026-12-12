@@ -29,9 +29,13 @@ Free and open source (GPL-3.0), based on <a href="https://github.com/hugelton/Fe
   - *Arcade and effects:* CHIP CHRD, LASER, COIN, JUMP, POWER UP, EXPLODE, NZ HAT
 - **Chip drum kits** after SYN1–SYN4 on the drum track's KIT: **GAMEBOY**, **NES**, **SID** (C64) and **1BIT** (beeper). SLOOP's own kit numbers are unchanged, so SLOOP projects open with the same kits.
 - **Genesis: OPN mode on DIGITAL.** DIGITAL's eighth knob, **CHIP**, set to **OPN** gives its 4-operator FM the grit of the YM2612's 9-bit DAC. Seven sounds: GEN SLAP, GEN BASS, GEN BRASS, GEN LEAD, GEN EPIANO, GEN BELL, GEN ORGAN.
-- **SNES mode on SAMPLE.** SAMPLE's sixth knob, **SNES**, plays the samples at 32 kHz with the soft top of the S-DSP; the echo is the delay send. Nine sounds: bright and bouncy (POP FLUTE, POP PIZZ, POP BRASS, POP BELLS), and dark and misty (AQUA PAD, JUNGLE PNO, CAVE BASS, MIST VIBES, JUNGLE HRN).
+- **SNES mode on SAMPLE.** SAMPLE's sixth knob, **CHIP** set to **SNES**, plays the samples at 32 kHz with the soft top of the S-DSP; the echo is the delay send. Nine sounds: bright and bouncy (POP FLUTE, POP PIZZ, POP BRASS, POP BELLS), and dark and misty (AQUA PAD, JUNGLE PNO, CAVE BASS, MIST VIBES, JUNGLE HRN).
+- **X68000: OPM mode on DIGITAL, X68K mode on SAMPLE.** CHIP set to **OPM** runs the FM through the YM3012's floating 10-bit DAC (the YM2151's): OPM BRASS, OPM BASS, OPM LEAD, OPM STRING, OPM EPIANO. SAMPLE's sixth knob, now **CHIP** (OFF / SNES / X68K), set to **X68K** sends the samples through the MSM6258's 4-bit ADPCM at 15.6 kHz: X68 PIANO, X68 ORCH, X68 HORNS.
+- **Shmup sounds** in the spirit of the late arcade sample boards: SHMUP LEAD, SHMUP BASS, SHMUP ARP, SHMUP BELL, SHMUP STR, SHMUP ORCH.
+- **Ambient / jungle pads:** JUNGLE PAD, DUB PAD, REESE PAD, SINE HAZE, AMBI DRIFT, SPACE VOX.
+- **Removed:** RAIN, GLASS BELL, TRAP BELL, GLASS BOWL, BOWED MTL.
 - **2 more kits:** **GENESIS** (FM drums, 8-bit crunch) and **SNES** (soft, rounded).
-- The web editor knows the CHIP engine, the OPN and SNES modes and the new kits.
+- The web editor knows the CHIP engine, the OPN, OPM, SNES and X68K modes and the new kits.
 - The console sounds are recreated in code from how the chips work; no game samples or soundfonts are included.
 
 **Compatibility.** Projects, presets and backups from SLOOP load as they are. A ChipSloop project opened on SLOOP plays a CHIP track with that track's default sound, and a ChipSloop drum kit as SYN4. The version reads `SLOOP 2.8.5 CHIP`.
@@ -139,8 +143,8 @@ Details in [SLOOP.md](SLOOP.md#new-in-26). Projects, autosaves and backups from 
 
 ## What's new in 2.5
 
-- **PHYS: physical models.** An eleventh engine, from Felucca 1.0 (the models of DaisySP and Mutable Instruments Rings, by Emilie Gillet): plucked and struck strings, bars and bells, drum heads, and strings with sympathetic strings that ring along. Guitars (NYLON GTR, STEEL GTR, MUTED GTR), PLUCK BASS, KOTO, BANJO, SITAR and TANPURA, PHYS HARP, CHIMES, BIG BELL, VIBRA BAR, STEEL PAN, WOOD BLOCK, CELLO BOW, GLASS BOWL, TABLA, CONGA, TIMPANI and more: 26 sounds.
-- **NOISE.** A twelfth engine, from Felucca 1.0: noise from analogue to digital, through a resonant filter. WIND, RAIN, OCEAN, VINYL, HISS, RISER, NZ SNARE, BITCRUSH, RADIO, NZ ARCADE, NZ METAL.
+- **PHYS: physical models.** An eleventh engine, from Felucca 1.0 (the models of DaisySP and Mutable Instruments Rings, by Emilie Gillet): plucked and struck strings, bars and bells, drum heads, and strings with sympathetic strings that ring along. Guitars (NYLON GTR, STEEL GTR, MUTED GTR), PLUCK BASS, KOTO, BANJO, SITAR and TANPURA, PHYS HARP, CHIMES, BIG BELL, VIBRA BAR, STEEL PAN, WOOD BLOCK, CELLO BOW, TABLA, CONGA, TIMPANI and more: 24 sounds (ChipSloop removed BOWED MTL and GLASS BOWL).
+- **NOISE.** A twelfth engine, from Felucca 1.0: noise from analogue to digital, through a resonant filter. WIND, OCEAN, VINYL, HISS, RISER, NZ SNARE, BITCRUSH, RADIO, NZ ARCADE, NZ METAL.
 - **153 factory sounds** (76 in 2.4): 77 new, every one level-matched. Besides PHYS and NOISE: bass guitar, mono and saw basses, harp, steel drum, glockenspiel, celesta, xylophone, tubular bell, pan flute, harmonica, accordion, a 70s string machine (ENSEMBLE), an 80s poly synth, rock and chapel organs, granular clouds (STR CLOUD, SHIMMER, DRONE, PNO FREEZE, HORN CLOUD), chip sounds (NES BASS, CHIP CHORD, WAVE LEAD…), CZ lead / pad / reso, ROBOT and VOX PAD. See [the sound bank](SLOOP.md#the-sound-bank).
 - **Two engines, no memory more.** GRAIN, FM6 and PHYS keep their big per-track state in one shared area (a track plays one engine at a time), so the new engines cost no memory at all; the pitch table now takes 768 bytes instead of 8 KB. Every sound of 2.4 renders bit for bit as before.
 - **The web editor: piano roll, MIDI files, song.** On the **Sequencer** page: a **length** control (1–64 steps; the steps redraw at once), a **piano roll** to draw, delete and stretch notes and chords with the mouse, and **Export MIDI / Import MIDI** for the selected track (the drum track too, as GM drum notes), with a preview that says what moves or does not fit before anything is written. A new **Song** page edits the order of the sections A–D, as the FM-1's SONG screen does. Thanks to the viewer who suggested them!

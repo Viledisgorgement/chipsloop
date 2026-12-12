@@ -4,7 +4,7 @@
 /* Four sine operators, eight classic 4-operator algorithms (ALG = P_E0, EDIT 1 KNOB 1),
  * op 4 with feedback, one modulation INDEX shaped by a modulator envelope.
  * Phase modulation wraps naturally in the 32-bit phase. */
-static const char *const N_FMCHIP[] = {"OFF", "OPN"};   /* ChipSloop: EDIT 8, the Genesis's YM2612 */
+static const char *const N_FMCHIP[] = {"OFF", "OPN", "OPM"};   /* ChipSloop: EDIT 8, the Genesis's YM2612, the X68000's YM2151 */
 static const char *const N_FMALG[] = {"1", "2", "3", "4", "5", "6", "7", "8"};
 static const char *const N_RATIO[] = {".5", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "14", "16"};
 static const uint16_t RATIO_Q8[15] = {128, 256, 512, 768, 1024, 1280, 1536, 1792, 2048, 2304, 2560, 2816,
@@ -36,7 +36,7 @@ static void digital_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, con
     uint32_t i2 = fm_ratio_inc(m->inc, RATIO_Q8[p[P_E1] % 15]), i3 = fm_ratio_inc(m->inc, RATIO_Q8[p[P_E2] % 15]);
     uint32_t i4 = fm_ratio_inc(m->inc, RATIO_Q8[p[P_E3] % 15]);
     int32_t me, idx, fb = p[P_E6], fb1, fb2;                 /* fb1, fb2: op 4 feedback history */
-    uint32_t ph0, ph1, ph2, ph4, opn = p[P_E7] != 0;
+    uint32_t ph0, ph1, ph2, ph4, chip = (uint32_t)p[P_E7];
     /* modulator envelope: decays (MODDEC) towards 25 %, per block */
     v->s[4] += mulq16((1 << 22) - v->s[4], ENV_EXP[p[P_E5] & 127]);
     me = v->s[4] >> 9;                                         /* Q15 */
@@ -103,8 +103,12 @@ static void digital_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, con
         ph1 += i2;
         ph2 += i3;
         ph4 += i4;
-        if (opn)                                       /* ChipSloop OPN: the YM2612's 9-bit DAC and its "ladder" */
+        if (chip == 1u)                                /* ChipSloop OPN: the YM2612's 9-bit DAC and its "ladder" */
             s = ((s >> 7) << 7) + (s >= 0 ? 384 : -384);   /* step at the zero crossing (the Genesis's grit) */
+        else if (chip) {                               /* OPM: the YM3012's floating DAC, 10 bits of mantissa */
+            int32_t a = s < 0 ? -s : s, sh = a >= 16384 ? 6 : a >= 8192 ? 5 : a >= 4096 ? 4 : 3;
+            s = (s >> sh) << sh;
+        }
         out[i] += mulq15(mulq15(s, amp_at(m, i)), VOICE_FS);   /* full-scale sines: 6 dB below the others */
     }
     v->ph[0] = ph0;
@@ -125,7 +129,6 @@ static const preset_t DIGITAL_PRESETS[] = {
     {"M1 PIANO", {4, 1, 2, 13, 74, 30, 12, 0}, {0, 86, 30, 48}, 0, 0, FX(0, 24, 14, 26)},
     /* afro house / amapiano: round keys with a bell on top */
     {"AFRO KEYS", {4, 1, 1, 7, 40, 50, 0, 0}, {0, 82, 40, 60}, 0, 0, FX(0, 30, 26, 36)},
-    {"TRAP BELL", {4, 8, 1, 4, 80, 70, 0, 0}, {0, 92, 0, 70}, 0, 0, FX(0, 0, 30, 40)},
     {"MUSIC BOX", {4, 4, 3, 9, 45, 75, 0, 0}, {0, 90, 0, 75}, 0, 0, FX(0, 10, 32, 45)},
     {"MARIMBA", {4, 4, 1, 1, 60, 30, 0, 0}, {0, 80, 0, 60}, 0, 0, FX(0, 0, 22, 30)},
     {"KALIMBA", {4, 4, 1, 6, 52, 24, 0, 0}, {0, 78, 0, 58}, 0, 0, FX(0, 0, 26, 38)},
@@ -152,6 +155,15 @@ static const preset_t DIGITAL_PRESETS[] = {
     {"GEN EPIANO", {4, 1, 1, 14, 80, 45, 0, 1}, {0, 82, 40, 55}, 0, 0, FX(0, 30, 18, 26)},
     {"GEN BELL", {4, 1, 1, 7, 60, 80, 0, 1}, {0, 95, 0, 80}, 0, 0, FX(0, 0, 26, 36)},
     {"GEN ORGAN", {7, 2, 3, 4, 0, 60, 12, 1}, {0, 60, 120, 20}, 0, 0, FX(0, 20, 10, 20)},
+    /* ChipSloop: the X68000 (CHIP = OPM: the YM2151 through the YM3012's floating DAC) */
+    {"OPM BRASS", {3, 1, 1, 1, 70, 60, 12, 2}, {10, 80, 100, 30}, 0, 0, FX(0, 15, 12, 22)},
+    {"OPM BASS", {0, 1, 2, 1, 64, 40, 10, 2}, {0, 60, 70, 20}, 0, 1, FX(0, 0, 0, 4), XP(P_TRANS + 1, -24)},
+    {"OPM LEAD", {6, 2, 1, 3, 55, 70, 12, 2}, {2, 70, 110, 30}, 0, 1, FX(0, 10, 28, 22),
+     XP(P_GLIDE + 1, 30, P_LD_PIT + 1, 1, P_LRATE + 1, 88)},
+    {"OPM STRING", {5, 1, 2, 1, 30, 100, 8, 2}, {50, 90, 115, 80}, 0, 0, FX(0, 60, 20, 55)},
+    {"OPM EPIANO", {4, 13, 1, 1, 40, 40, 0, 2}, {0, 84, 40, 55}, 0, 0, FX(0, 30, 16, 28)},
+    /* ChipSloop: shmup (the late arcade's clean 16-bit sample boards) */
+    {"SHMUP BELL", {4, 5, 1, 6, 64, 70, 0, 0}, {0, 92, 0, 70}, 0, 0, FX(0, 10, 32, 40)},
 };
 
 /* (after Clipper 1.2) UNISON (voice.c unison_spread): the four operators moved together by r (Q32) of a turn of
@@ -175,7 +187,7 @@ static const engine_t ENG_DIGITAL = {
         {"IDX", F_PCT, 0, 127, 60, 0, 0},
         {"MDEC", F_TIME, 0, 127, 60, 0, 0},
         {"FB", F_PCT, 0, 127, 0, 0, 0},
-        {"CHIP", F_ENUM, 0, 1, 0, N_FMCHIP, 0},
+        {"CHIP", F_ENUM, 0, 2, 0, N_FMCHIP, 0},
     },
     DIGITAL_PRESETS, sizeof(DIGITAL_PRESETS) / sizeof(DIGITAL_PRESETS[0]), -1, digital_note_on, digital_render,
     0xFD20, {P_E4, P_E5, P_E6, P_REL},

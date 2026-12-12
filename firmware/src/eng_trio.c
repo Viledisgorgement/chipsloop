@@ -375,6 +375,11 @@ static const preset_t TRIO_PRESETS[] = {
     {"SQR LEAD", {1, 0, 12, 4, 0, 90, 20, 50}, {2, 70, 110, 30}, 10, 1, FX(0, 10, 28, 22), XP(P_GLIDE + 1, 40)},
     {"POWER STAB", {0, 7, 12, 8, 0, 85, 25, 64}, {0, 70, 50, 36}, 30, 0, FX(16, 10, 20, 25)},
     {"PULSE PAD", {1, 0, 12, 20, 0, 70, 10, 30}, {60, 90, 115, 85}, 0, 0, FX(0, 50, 20, 60), XP(P_LD_SHP + 1, 25, P_LRATE + 1, 30)},
+    /* ChipSloop: shmup arps, jungle pads */
+    {"SHMUP ARP", {1, 12, 0, 6, 0, 92, 20, 50}, {0, 60, 20, 30}, 30, 0, FX(0, 10, 30, 24), ARP(1, 3, 2, 50)},
+    {"JUNGLE PAD", {0, 0, 12, 18, 0, 60, 15, 64}, {70, 90, 118, 90}, 0, 0, FX(0, 60, 30, 70),
+     XP(P_LRATE + 1, 24, P_LD_FLT + 1, 12)},
+    {"DUB PAD", {3, 3, 10, 12, 0, 62, 30, 64}, {40, 90, 110, 80}, 10, 0, FX(0, 30, 60, 60)},
 };
 
 /* (after Clipper 1.2) UNISON (voice.c unison_spread): the three oscillators moved by r (Q32) of a turn of the
